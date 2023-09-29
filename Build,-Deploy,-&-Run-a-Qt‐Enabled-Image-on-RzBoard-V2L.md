@@ -309,10 +309,8 @@ $ cp tmp/deploy/images/rzboard/Flash_Writer_SCIF_rzboard.mot ~/rz_qt5/rzboard_fl
 
 Lastly, flash the bootloaders and system image using the `--full` flash writer parameter. For `--full` *or* `--rootfs`, `flash_util.py` will try to automatically find the RZBoard IP address, unless you specify a static IP. For this demonstration, I preferred to use a static IP.
 
-The 
+The next steps require power cycling, here is a reminder of where the power button is:
 ![power_button](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/e68588bd-10b5-486c-ba8a-d2417fb47211)
-next steps require power cycling, here is a reminder of where the power button is:
-
 
 When performing a `--full` flash, follow the flash writer output. The general order of operations will be:
 
