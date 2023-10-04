@@ -1,6 +1,5 @@
-# Build, Deploy, & Run a Qt-Enabled Image on RzBoard V2L
-## Note: WORK IN PROGRESS
-Building a Qt-enabled yocto image and deploying it to the RzBoard V2L; finally, running QT demo apps!
+# Mastering RZBoardV2L Deployment: Understanding eMMC, micro SD, and Network Boot!
+Optimize your RZ/V2L deployment process while learning best practices
 
 ![rzboard_v2l](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b09ad2b2-0074-4d58-830c-b674c32adbc5)
 
@@ -8,12 +7,11 @@ Difficulty: Intermediate
 
 ## Tutorial Time
 
-- **Hands-on** Estimate: 1 hour
+- **Hands-on** Estimate: 30 minutes per boot target
 
 ## Table of Contents
 
-- [Build, Deploy, \& Run a Qt-Enabled Image on RzBoard V2L](#build-deploy--run-a-qt-enabled-image-on-rzboard-v2l)
-  - [Note: WORK IN PROGRESS](#note-work-in-progress)
+- [Mastering RZBoardV2L Deployment: Understanding eMMC, micro SD, and Network Boot!](#mastering-rzboardv2l-deployment-understanding-emmc-micro-sd-and-network-boot)
   - [Tutorial Time](#tutorial-time)
   - [Table of Contents](#table-of-contents)
   - [Prerequisites](#prerequisites)
@@ -22,7 +20,9 @@ Difficulty: Intermediate
       - [Peripherals](#peripherals)
       - [Repository Dependencies](#repository-dependencies)
   - [Introduction](#introduction)
-  - [Deploying to RzBoard V2L](#deploying-to-rzboard-v2l)
+  - [Understanding Embedded Linux Booting](#understanding-embedded-linux-booting)
+  - [Tradeoffs and Considerations](#tradeoffs-and-considerations)
+  - [eMMC Deployment \& Booting](#emmc-deployment--booting)
     - [Hardware Configuration](#hardware-configuration)
     - [Software \& Build-Host Configuration](#software--build-host-configuration)
       - [Gather the Files](#gather-the-files)
@@ -38,7 +38,7 @@ Before you begin, make sure you have the following hardware and software in plac
 #### Primary Components
 
 - RzBoard V2L
-- **Build Host**
+- **Deployment/Build Host**
   - 64-bit Ubuntu 20.04 LTS
 
 #### Peripherals
@@ -62,9 +62,16 @@ We will be cloning the following repository *later* in the blog
 
 ## Introduction
 
-The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is an exciting AT on the edge device, but it also has strong HMI Capabilities! Grouping an [AI accelerator](https://www.renesas.com/us/en/software-tool/ai-accelerator-drp-ai#software_list), HDMI/MIPI output, and MIPI CSI input together is powerful. Integrating responsive GUIs, even touch screens, along with fast real-time AI is one of the primary goals of the RZ/V2L.
+The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is a flexible AI on the edge device with several viable boot configurations. It is an engineering decision to decide what boot configuration is most appropriate; this project covers general embedded linux booting details, boot configuration tradoffs and considerations, and lastly, how to deploy and boot different boot configurations.
 
-## Deploying to RzBoard V2L
+## Understanding Embedded Linux Booting
+
+## Tradeoffs and Considerations
+
+## eMMC Deployment & Booting
+
+<details>
+  <summary>Click to expand/collapse eMMC Deployment & Booting</summary>
 
 ### Hardware Configuration
 
@@ -238,6 +245,15 @@ Writing 'rawimg'                                   (bootloader) writing
 (bootloader) writing
 OKAY [ 73.463s]
 Finished. Total time: 693.934s
+</details>
+
+
+## Network Deployment & Booting
+
+## TODO: UPDATE BELOW
+## Deploying to RzBoard V2L
+
+
 ```
 
 ## Feedback and Contributions

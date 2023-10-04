@@ -88,7 +88,7 @@ We will be cloning the following repositories *later* in the blog
 
 ## Introduction
 
-The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is an exciting AT on the edge device, but it also has strong HMI Capabilities! Grouping an [AI accelerator](https://www.renesas.com/us/en/software-tool/ai-accelerator-drp-ai#software_list), HDMI/MIPI output, and MIPI CSI input together is powerful. Integrating responsive GUIs, even touch screens, along with fast real-time AI is one of the primary goals of the RZ/V2L.
+The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is an exciting AI on the edge device, but it also has strong HMI Capabilities! Grouping an [AI accelerator](https://www.renesas.com/us/en/software-tool/ai-accelerator-drp-ai#software_list), HDMI/MIPI output, and MIPI CSI input together is powerful. Integrating responsive GUIs, even touch screens, along with fast real-time AI is one of the primary goals of the RZ/V2L.
 
 One of the industry leading GUI frameworks is [Qt](https://www.qt.io/); known for its cross platform, performance oriented, and feature rich framework. Building with Qt requires both [license](https://www.qt.io/licensing) understanding and Qt device support.
 
