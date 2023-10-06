@@ -1,4 +1,4 @@
-# Mastering RZBoardV2L Deployment: Understanding eMMC, micro SD, and Network Boot!
+# Mastering RZBoardV2L Deployment: Understanding eMMC, Micro SD, and Network Boot!
 Optimize your RZ/V2L deployment process while learning best practices
 
 ![rzboard_v2l](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b09ad2b2-0074-4d58-830c-b674c32adbc5)
@@ -11,7 +11,7 @@ Difficulty: Intermediate
 
 ## Table of Contents
 
-- [Mastering RZBoardV2L Deployment: Understanding eMMC, micro SD, and Network Boot!](#mastering-rzboardv2l-deployment-understanding-emmc-micro-sd-and-network-boot)
+- [Mastering RZBoardV2L Deployment: Understanding eMMC, Micro SD, and Network Boot!](#mastering-rzboardv2l-deployment-understanding-emmc-micro-sd-and-network-boot)
   - [Tutorial Time](#tutorial-time)
   - [Table of Contents](#table-of-contents)
   - [Prerequisites](#prerequisites)
@@ -62,7 +62,13 @@ We will be cloning the following repository *later* in the blog
 
 ## Introduction
 
-The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is a flexible AI on the edge device with several viable boot configurations. It is an engineering decision to decide what boot configuration is most appropriate; this project covers general embedded linux booting details, boot configuration tradoffs and considerations, and lastly, how to deploy and boot different boot configurations.
+The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is a flexible AI on the edge device with several viable embedded linux boot configurations. It is an engineering decision to decide what boot configuration is most appropriate; this project covers general embedded linux booting details, boot configuration tradoffs and considerations, and lastly, how to deploy and boot through eMMC, micro SD, and the network.
+
+The embedded linux boot process has gathered complexities over the years; but, this project will touch on the primary components relevant to the RzV2L. You may also find this project writeup generic enough to help with other embedded devices similar to RzBoardV2L. Thankfully, building embedded linux for arm targets is heavily documented, and you may find resources like the [yocto project](https://docs.yoctoproject.org/) or [Arm Trusted Firmware](https://trustedfirmware-a.readthedocs.io/en/latest/index.html) documentation helpful.
+
+In terms of engineering tradeoffs, there are many reasons why developers may favor one boot configuration over the others. This project will touch on the primary factors supporting and opposing eMMC, SD, and network boot configurations. Anecdotally, I've used all three boot configurations on embedded linux devices. As a hobbyist, I found myself often using SD cards (and replacing them as needed), but as a professional developer, I much preferred network boot for iterative development & eMMC for production.
+
+Once the reader has an understanding of embedded linux booting and decides upon a boot configuration, the final sections of the project will cover how to use each configuration in practice.
 
 ## Understanding Embedded Linux Booting
 
