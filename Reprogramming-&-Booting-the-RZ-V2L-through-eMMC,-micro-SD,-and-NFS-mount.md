@@ -22,11 +22,18 @@ Difficulty: Intermediate
   - [Introduction](#introduction)
   - [Understanding Embedded Linux Booting](#understanding-embedded-linux-booting)
   - [Tradeoffs and Considerations](#tradeoffs-and-considerations)
+  - [The shared bootloader process](#the-shared-bootloader-process)
+    - [TODO](#todo)
   - [eMMC Deployment \& Booting](#emmc-deployment--booting)
     - [Hardware Configuration](#hardware-configuration)
     - [Software \& Build-Host Configuration](#software--build-host-configuration)
       - [Gather the Files](#gather-the-files)
     - [Flash the Bootloaders \& System Image](#flash-the-bootloaders--system-image)
+  - [micro SD Deployment \& Booting](#micro-sd-deployment--booting)
+  - [TODO: UPDATE BELOW](#todo-update-below)
+  - [Network Deployment \& Booting](#network-deployment--booting)
+  - [TODO: UPDATE BELOW](#todo-update-below-1)
+  - [Deploying to RzBoard V2L](#deploying-to-rzboard-v2l)
   - [Feedback and Contributions](#feedback-and-contributions)
 
 ## Prerequisites
@@ -62,9 +69,11 @@ We will be cloning the following repository *later* in the blog
 
 ## Introduction
 
-The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is a flexible AI on the edge device with several viable embedded linux boot configurations. It is an engineering decision to decide what boot configuration is most appropriate; this project covers general embedded linux booting details, boot configuration tradoffs and considerations, and lastly, how to deploy and boot through eMMC, micro SD, and the network.
+The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is a flexible AI on the edge device with several viable embedded linux boot configurations. It is an engineering decision to decide what boot configuration is most appropriate; this project covers general embedded linux booting details, boot configuration tradeoffs and considerations, and lastly, how to deploy and boot through eMMC, micro SD, and the network.
 
-The embedded linux boot process has gathered complexities over the years; but, this project will touch on the primary components relevant to the RzV2L. You may also find this project writeup generic enough to help with other embedded devices similar to RzBoardV2L. Thankfully, building embedded linux for arm targets is heavily documented, and you may find resources like the [yocto project](https://docs.yoctoproject.org/) or [Arm Trusted Firmware](https://trustedfirmware-a.readthedocs.io/en/latest/index.html) documentation helpful.
+![boot-configurations](boot_options.png)
+
+The embedded linux boot process has gathered complexities over the years; but, this project will touch on the primary components relevant to RZBoard V2L. You may also find this project writeup generic enough to help with other embedded linux devices. Thankfully, building embedded linux for arm targets is heavily documented, and you may find resources like the [yocto project](https://docs.yoctoproject.org/) or [Arm Trusted Firmware](https://trustedfirmware-a.readthedocs.io/en/latest/index.html) documentation helpful.
 
 In terms of engineering tradeoffs, there are many reasons why developers may favor one boot configuration over the others. This project will touch on the primary factors supporting and opposing eMMC, SD, and network boot configurations. Anecdotally, I've used all three boot configurations on embedded linux devices. As a hobbyist, I found myself often using SD cards (and replacing them as needed), but as a professional developer, I much preferred network boot for iterative development & eMMC for production.
 
@@ -72,9 +81,66 @@ Once the reader has an understanding of embedded linux booting and decides upon 
 
 ## Understanding Embedded Linux Booting
 
+Pressing the power switch on the RZBoard V2L is activating an event sequence similar to other linux devices.
+![boot-sequence](boot_sequence_diagram.png)
+
+The boot process involves: bootloader startup, launching the kernel, and parsing the device tree binary (DTB) and root filesystem (rootfs). RZBoard V2L specifically uses [UBoot](https://en.wikipedia.org/wiki/Das_U-Boot), and the kernel/dtb/rootfs components of the build are managed by the various yocto layers present in the build process- read more [here](https://www.hackster.io/lucas-keller/build-deploy-run-a-qt-enabled-image-on-the-rzboard-v2l-de6c41) or [here (src)](https://github.com/Avnet/meta-rzboard).
+
+To summarize, the following table describes the **role(s)** and possible **locations** of the primary components of the RZBoard V2L boot process.
+
+| Name | Description | Location |
+|-|-|-|
+| Bootloader | The lowest level hardware initializer. Reads and executes storage offsets to find components (like kernel for example), loads the kernel into RAM, and yields device control to the kernel. | eMMC or QSPI flash |
+| Kernel | The core component of the linux operating system. Initializes and manages hardware resources like CPU, memory, drivers. Must be loaded into RAM before full system capabilities are unlocked. | eMMC, micro SD, or TFTP server |
+| DTB | Hardware abstracted into a datastructure. This binary describes the system hardware in a generic manner for the kernel to consume. | eMMC, micro SD, or TFTP server |
+| Rootfs | The operating system files and directories. Mounted by the kernel during the boot process. | eMMC, micro SD, or NFS server |
+
+Now, review the boot configurations diagram below.
+![boot-configurations](boot_options.png)
+
+You can see the RzV2L Linux bootloader is *common* to the 3 boot configurations. To elaborate, the 3 bootloader files: image writer, Bl2 image, and FIP image are required to be flashed to RZBoard V2L before using any specific boot configuration. For micro SD and network booting, the bootloader must be flashed to QSPI; for eMMC booting, the bootloader must be flashed to eMMC. This is as simple as specifying a parameter in your RzBoard V2L flashing utility.
+
+Now, you should understand the core difference between the three boot configurations is where the kernel, DTB, and rootfs are located. Next, I will cover some tradeoffs and considerations of the RZBoard V2L boot methods.
+
 ## Tradeoffs and Considerations
 
+Understanding the core difference between boot configurations, practical tradeoffs and considerations can be discussed. Specifically, I will speak to eMMC, micro SD, and network booting the RZBoard V2L; but, the details covered here will often be applicable to other embedded linux devices.
+
+| Topic | eMMC | micro SD | Network |
+| - | - | - | - |
+| Biggest Pro(s) | Sturdy, simple, and hard to tamper with | Replacable, scalable, & mobile data storage | Centralized storage, updates, & maintenance (can even automate) |
+| Biggest Cons(s) | Low flexibility/scaling | Degradation over time (can be mitigated) | Latency or network loss -> degraded performance |
+| Longevity | Heavy writing and reading will degrade performance & health | Heavy writing and reading will degrade performance & health | As robust as network & server(s) are (generally robust) |
+| Boot Time | Mostly constant, will degrade over time | Mostly constant, will degrade over time | Limited by network bandwidth |
+| Deployment Ease | Very easy, use FlashUtility | Easy, use sd-card writer tool | Moderately difficult setup & maintenance required |
+| Dev. or Prod. | Generally, prod. | Either | Either (makes dev iteration faster) |
+| Maintenance | Replace board | Replace SD card | Centralized maintenance, but have to maintain network health |
+
+In summary: eMMC and SD cards have similar pros/cons derived from hardware specs, while network boot tradeoffs are mostly determined by network capabilities. 
+
+So, when should you pick one boot configuration over the other? Here are some examples/use cases.
+
+- eMMC is strong for embedded devices that require little maintenance- think self **checkout monitoring device**.
+- Micro SD card booting might be more applicable if you plan to replace or swap SD cards often- think **trail cam**.
+- Network booting is very strong for development iteration & centralized maintenance, but maintaining the network comes with its own challenges. Think **distributed camera system in a building/warehouse, or application development**.
+
+How do you use these methds in practice? Later sections of this project will cover the shared bootloader process and configuration-specific processes for eMMC, micro SD, and network booting.
+
+## The shared bootloader process
+
+This section covers how to flash your RZBoard V2L with the three bootloader images.
+
+### TODO
+
 ## eMMC Deployment & Booting
+
+```
+...
+Importing environment from mmc0 ...
+switch to partitions #0, OK
+mmc0(part 0) is current device
+...
+```
 
 <details>
   <summary>Click to expand/collapse eMMC Deployment & Booting</summary>
@@ -251,16 +317,39 @@ Writing 'rawimg'                                   (bootloader) writing
 (bootloader) writing
 OKAY [ 73.463s]
 Finished. Total time: 693.934s
+```
 </details>
 
+## micro SD Deployment & Booting
+
+Booting from SD card requires a QSPI boot configuration, which looks like:
+
+![QSPI Configuration]()
+
+This configuration will launch the QSPI bootloader, which should have been flashed according to the flashing the bootloader section.
+
+<details>
+  <summary>Click to expand/collapse Network Deployment & Booting</summary>
+
+## TODO: UPDATE BELOW
+
+```
+...
+Importing environment from mmc0 ...
+switch to partitions #0, OK
+mmc0(part 0) is current device
+...
+```
+</details>
 
 ## Network Deployment & Booting
 
+<details>
+  <summary>Click to expand/collapse Network Deployment & Booting</summary>
 ## TODO: UPDATE BELOW
 ## Deploying to RzBoard V2L
+</details>
 
-
-```
 
 ## Feedback and Contributions
 
