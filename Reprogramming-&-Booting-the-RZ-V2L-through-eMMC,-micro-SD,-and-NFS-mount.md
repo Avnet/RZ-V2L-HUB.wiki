@@ -23,12 +23,13 @@ Difficulty: Intermediate
   - [Understanding Embedded Linux Booting](#understanding-embedded-linux-booting)
   - [Tradeoffs and Considerations](#tradeoffs-and-considerations)
   - [The shared bootloader process](#the-shared-bootloader-process)
-    - [TODO](#todo)
-  - [eMMC Deployment \& Booting](#emmc-deployment--booting)
     - [Hardware Configuration](#hardware-configuration)
-    - [Software \& Build-Host Configuration](#software--build-host-configuration)
+    - [Software \& Ubuntu Configuration](#software--ubuntu-configuration)
       - [Gather the Files](#gather-the-files)
-    - [Flash the Bootloaders \& System Image](#flash-the-bootloaders--system-image)
+      - [Flashing](#flashing)
+  - [eMMC Deployment \& Booting](#emmc-deployment--booting)
+    - [Gather the File](#gather-the-file)
+    - [Launching](#launching)
   - [micro SD Deployment \& Booting](#micro-sd-deployment--booting)
   - [TODO: UPDATE BELOW](#todo-update-below)
   - [Network Deployment \& Booting](#network-deployment--booting)
@@ -128,43 +129,33 @@ How do you use these methds in practice? Later sections of this project will cov
 
 ## The shared bootloader process
 
-This section covers how to flash your RZBoard V2L with the three bootloader images.
-
-### TODO
-
-## eMMC Deployment & Booting
-
-```
-...
-Importing environment from mmc0 ...
-switch to partitions #0, OK
-mmc0(part 0) is current device
-...
-```
-
-<details>
-  <summary>Click to expand/collapse eMMC Deployment & Booting</summary>
+Common to eMMC, micro SD, and network booting, this section covers how to flash your RZBoard V2L with the three bootloader images:
+| Image | File Name | Description |
+|-|-|-|
+| Flash Image Writer | Flash_Writer_SCIF_rzboard.mot | Application loaded in to received bootloader images over serial and write to eMMC |
+| BL2 Image |  bl2_bp-rzboard.srec| Bootloader |
+| FIP Image | fip-rzboard.srec | Bootloader, ARM TFA (Trusted Firmware-A) BL31, and u-boot in a combined image |
 
 ### Hardware Configuration
 
 Firstly, the RZBoard hardware must be in a SCIF flash configuration.
 
 1. Power off the RZBoard
-2. Place the RZBoard into "SCIF download boot-mode" by setting:
-   1. BOOT2=1 by strapping J19-pin1 J1-pin2
-   2. BOOT1=0 by strapping SW1.1 = ON
-   3. BOOT0=1 by removing the SD card from MicroSD slot
-3. Connect RZBoard & build host such that they can be on the same subnet. **For this demonstration, I connected RZBoard directly to build host via ethernet.**
+2. Place the RZBoard into "**SCIF download boot-mode**" by setting:
+   1. **BOOT2**=1 by strapping J19-pin1 J1-pin2
+   2. **BOOT1**=0 by strapping SW1.1 = ON
+   3. **BOOT0**=1 by removing the SD card from MicroSD slot
+3. Connect RZBoard & build host such that they can be on the same subnet. **For this demonstration, I connected RZBoard directly to build host via ethernet.** This is only technically needed for flashing the system image, but assuming this configuration now will make later steps easier.
 4. Connect the RZBoard with the build host via the USB-Serial cable. The fly leads will connect with the 4-pin debug UART header.
 
 ![SCIF_setup](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/d8a015f3-026e-49bc-9016-6aab8ab3aafa)
 
-### Software & Build-Host Configuration
+### Software & Ubuntu Configuration
 
-Additionally, you will need a flash-writer tool to send the data over the USB-serial cable. To download the flash writer and its related dependencies, run the following:
+Additionally, you will need the [flash-writer utility](https://github.com/Avnet/rzboard_flash_util) to send the data over the USB-serial cable. To download the flash writer and its related dependencies, run the following:
 
 ```bash
-$ cd ~/rz_qt5
+$ mkdir ~/rz_qt5 && cd ~/rz_qt5
 $ git clone https://github.com/Avnet/rzboard_flash_util.git
 $ cd rzboard_flash_util
 $ pip3 install -r requirements.txt
@@ -172,7 +163,7 @@ $ pip3 install -r requirements.txt
 
 The flash-writer tool makes a few assumptions ([README](https://github.com/Avnet/rzboard_flash_util)):
 
-1. The images to be flashed are located in the directory of the flash writer `rzboard_flash-util` (with the original names output by bitbake)
+1. The images to be flashed are located in the directory of the flash writer `rzboard_flash-util` (with the original names output by bitbake). This can also be bypassed with parameters (see README)
 2. /dev/ttyUSB0 is used (check out the flash writer docs for overriding the default serial port)
 
 Before running the flash-writer, you can verify your USB-Serial device is protected. I'm using a Prolific PL2303TA which shows up in `lsusb` like:
@@ -186,53 +177,92 @@ Bus 001 Device 007: ID 067b:2303 Prolific Technology, Inc. PL2303 Serial Port
 
 #### Gather the Files
 
-To deploy your qt build, you will need the following files
-
-| Image | File Name | Description |
-|-|-|-|
-| Flash Image Writer | Flash_Writer_SCIF_rzboard.mot | Application loaded in to received bootloader images over serial and write to eMMC |
-| BL2 Image |  bl2_bp-rzboard.srec| Bootloader |
-| FIP Image | fip-rzboard.srec | Bootloader, ARM TFA (Trusted Firmware-A) BL31, and u-boot in a combined image |
-| System Image | avnet-core-image-rzboard.wic | Contains the linux kernel, device tree (dtb), and root filesystem (rootfs) in a minimized format. |
-
-Copy the files over to the target directory `~/rz_qt5/rzboard_flash_util`
+Copy the bootloader files over to the target directory `~/rz_qt5/rzboard_flash_util`. These commands assume you built according to the [RZBoard V2L QT project](https://www.hackster.io/lucas-keller/build-deploy-run-a-qt-enabled-image-on-the-rzboard-v2l-de6c41). Otherwise, just manually drag the 3 bootloader files into `~/rz_qt5/rzboard_flash_util`
 
 ```bash
 $ cd ~/rz_qt5/yocto_rzboard/build/
-$ cp tmp/deploy/images/rzboard/avnet-core-image-rzboard.wic ~/rz_qt5/rzboard_flash_util/
+$ cp tmp/deploy/images/rzboard/Flash_Writer_SCIF_rzboard.mot ~/rz_qt5/rzboard_flash_util/
 $ cp tmp/deploy/images/rzboard/bl2_bp-rzboard.srec ~/rz_qt5/rzboard_flash_util/
 $ cp tmp/deploy/images/rzboard/fip-rzboard.srec ~/rz_qt5/rzboard_flash_util/
-$ cp tmp/deploy/images/rzboard/Flash_Writer_SCIF_rzboard.mot ~/rz_qt5/rzboard_flash_util/
 ```
 
-### Flash the Bootloaders & System Image
+#### Flashing
 
-Lastly, flash the bootloaders and system image using the `--full` flash writer parameter. For `--full` *or* `--rootfs`, `flash_util.py` will try to automatically find the RZBoard IP address, unless you specify a static IP. For this demonstration, I preferred to use a static IP.
+Before flashing, you must know if you want a eMMC, micro SD, or network boot configuration! **If you plan to use micro SD or network booting**, make sure to include the `--qspi` in your `flash_rzboard.py` command; but, **If you want an eMMC boot**, simply use the `--bootloader` parameter and eMMC flashing is assumed!
 
 The next steps require power cycling, here is a reminder of where the power button is:
 ![power_button](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/e68588bd-10b5-486c-ba8a-d2417fb47211)
 
-When performing a `--full` flash, follow the flash writer output. The general order of operations will be:
+When performing a `--bootloader` flash, follow the flash writer output. The general order of operations will be:
+
+0. Power down RZBoard, configure for **SCIF download boot mode**
+1. On build host, run `$ python flash_util.py --bootloader` from `~/rz_qt5/rzboard_flash_util` (for eMMC)
+2. Power up RZBoard (Still in SCIF download boot mode)
+3. Let the `flash_util.py` script flash the flash writer, bl2, and FIP image.
+4. Wait for the `Done flashing bootloader!` flash log
+5. Power down the RZBoard, removing the BOOT2 flywire strapping J19-pin1 J1-pin2
+6. Power on the RZBoard
+
+[Because I just implemented the --qspi feature for the rzboard_flash_util](https://github.com/Avnet/rzboard_flash_util/pull/12), I'll showcase my usage of the utility in preparation for a micro SD boot.
+
+
+```bash
+$ python flash_rzboard.py --qspi --bootloader
+Please power on board. Make sure boot2 is strapped.
+Writing Flash Writer application.
+Done writing Flash Writer application.
+Clearing QSPI flash
+Done clearing QSPI flash
+Flashing bl2 image to QSPI
+Done flashing bl2 image to QSPI
+Flashing FIP image to QSPI
+Done flashing FIP image to QSPI
+Done flashing bootloader!
+```
+
+## eMMC Deployment & Booting
+
+This section will detail the final step of flashing the linux system image, assuming you've already completed the steps of *The shared bootloader process* section above.
+
+<details>
+  <summary>Click to expand/collapse eMMC Deployment & Booting</summary>
+
+### Gather the File
+
+This section depends upon one image file:
+
+| Image | File Name | Description |
+|-|-|-|
+| System Image | avnet-core-image-rzboard.wic | Contains the linux kernel, device tree (dtb), and root filesystem (rootfs) in a minimized format. |
+
+Copy the system image file over to the target directory `~/rz_qt5/rzboard_flash_util`. These commands assume you built according to the [RZBoard V2L QT project](https://www.hackster.io/lucas-keller/build-deploy-run-a-qt-enabled-image-on-the-rzboard-v2l-de6c41). Otherwise, just manually drag the system image file into `~/rz_qt5/rzboard_flash_util`
+
+```bash
+$ cd ~/rz_qt5/yocto_rzboard/build/
+$ cp tmp/deploy/images/rzboard/avnet-core-image-rzboard.wic ~/rz_qt5/rzboard_flash_util/
+```
+
+
+Lastly, flash the system image using `--rootfs` flash writer parameter. For `--full` *or* `--rootfs`, `flash_util.py` will try to automatically find the RZBoard IP address, unless you specify a static IP. For this demonstration, I preferred to use a static IP.
+
+The next steps require power cycling, here is a reminder of where the power button is:
+![power_button](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/e68588bd-10b5-486c-ba8a-d2417fb47211)
+
+When performing a `--rootfs` flash, follow the flash writer output. The general order of operations will be:
 
 0. Power down RZBoard, configure for SCIF download boot mode
-1. Give build host 192.168.1.X IP so it can share same subnet with RZBoard. Personally, I ran `$ ifconfig eno1 192.168.1.88`, as eno1 was the ethernet port connected directly to the RzBoard.
-2. On build host, run `$ python flash_util.py --full --static_ip 192.168.1.99` from `~/rz_qt5/rzboard_flash_util`
-3. Power up RZBoard (Still in SCIF download boot mode)
-4. Let the `flash_util.py` script flash the flash writer, bl2, and FIP image.
-5. Wait for the `Power on Board. Make sure boot2 strap is NOT on` flash log
-6. Power down the RZBoard, removing the BOOT2 flywire strapping J19-pin1 J1-pin2
-7. Power on the RZBoard
-8. Wait for the `Finished. Total time: X.Ys` log before rebooting the RZBoard
+1. Exit SCIF download mode by removing the BOOT2 flywire strapping J19-pin1 J1-pin2. Leave BOOT1 and BOOT0 untouched.
+2. Give build host 192.168.1.X IP so it can share same subnet with RZBoard. Personally, I ran `$ ifconfig eno1 192.168.1.88`, as eno1 was the ethernet port connected directly to the RzBoard.
+3. On build host, run `$ python flash_util.py --rootfs --static_ip 192.168.1.99` from `~/rz_qt5/rzboard_flash_util`
+4. Wait for the `Power on Board. Make sure boot2 strap is NOT on` flash log
+5. Power on the RZBoard
+6. Wait for the `Finished. Total time: X.Ys` log before rebooting the RZBoard
 
 >NOTE: Use your prefered parameters/method, but know the RZBoard & build host must be on the **same subnet**. More information on the flashing utility can be found in the [README](https://github.com/Avnet/rzboard_flash_util)
 
 ```bash
 $ cd ~/rz_qt5/rzboard_flash_util/
-$ python flash_util.py --full --static_ip 192.168.1.99
-Please power on board. Make sure boot2 is strapped.
-Writing Flash Writer application.
-Writing bl2 image.
-Writing FIP image.
+$ python flash_rzboard.py --rootfs --static_ip 192.168.1.99
 Power on board. Make sure boot2 strap is NOT on.
 Waiting for device...
 Setting static IP: 192.168.1.99
@@ -318,6 +348,23 @@ Writing 'rawimg'                                   (bootloader) writing
 OKAY [ 73.463s]
 Finished. Total time: 693.934s
 ```
+
+Once this process has complete, you should be ready to launch!
+
+### Launching
+
+Upon rebooting your rzboard, you should see the following U-Boot logs from your serial connection:
+
+```text
+...
+Importing environment from mmc0 ...
+switch to partitions #0, OK
+mmc0(part 0) is current device
+... (kernel launch, etc...)
+```
+
+Enjoy!
+
 </details>
 
 ## micro SD Deployment & Booting
