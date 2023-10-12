@@ -30,10 +30,12 @@ Difficulty: Intermediate
   - [eMMC Deployment \& Booting](#emmc-deployment--booting)
     - [Gather the File](#gather-the-file)
     - [Launching](#launching)
-  - [micro SD Deployment \& Booting](#micro-sd-deployment--booting)
-  - [TODO: UPDATE BELOW](#todo-update-below)
+  - [Micro SD Deployment \& Booting](#micro-sd-deployment--booting)
+    - [Gather the File](#gather-the-file-1)
+    - [Micro SD Overview](#micro-sd-overview)
+    - [Writing to micro SD](#writing-to-micro-sd)
   - [Network Deployment \& Booting](#network-deployment--booting)
-  - [TODO: UPDATE BELOW](#todo-update-below-1)
+  - [TODO: UPDATE BELOW](#todo-update-below)
   - [Deploying to RzBoard V2L](#deploying-to-rzboard-v2l)
   - [Feedback and Contributions](#feedback-and-contributions)
 
@@ -245,9 +247,6 @@ $ cp tmp/deploy/images/rzboard/avnet-core-image-rzboard.wic ~/rz_qt5/rzboard_fla
 
 Lastly, flash the system image using `--rootfs` flash writer parameter. For `--full` *or* `--rootfs`, `flash_util.py` will try to automatically find the RZBoard IP address, unless you specify a static IP. For this demonstration, I preferred to use a static IP.
 
-The next steps require power cycling, here is a reminder of where the power button is:
-![power_button](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/e68588bd-10b5-486c-ba8a-d2417fb47211)
-
 When performing a `--rootfs` flash, follow the flash writer output. The general order of operations will be:
 
 0. Power down RZBoard, configure for SCIF download boot mode
@@ -367,27 +366,82 @@ Enjoy!
 
 </details>
 
-## micro SD Deployment & Booting
+## Micro SD Deployment & Booting
 
-Booting from SD card requires a QSPI boot configuration, which looks like:
-
-![QSPI Configuration]()
-
-This configuration will launch the QSPI bootloader, which should have been flashed according to the flashing the bootloader section.
+This section will detail the final step of flashing the linux system image to microSD, assuming you've already completed the steps of *The shared bootloader process* section above.
 
 <details>
-  <summary>Click to expand/collapse Network Deployment & Booting</summary>
+  <summary>Click to expand/collapse Micro SD Deployment & Booting</summary>
 
-## TODO: UPDATE BELOW
+### Gather the File
 
-```
-...
-Importing environment from mmc0 ...
-switch to partitions #0, OK
-mmc0(part 0) is current device
-...
-```
+This section depends upon one image file:
+
+| Image | File Name | Description |
+|-|-|-|
+| System Image | avnet-core-image-rzboard.wic | Contains the linux kernel, device tree (dtb), and root filesystem (rootfs) in a minimized format. |
+
+### Micro SD Overview
+
+Booting from SD card requires a QSPI boot configuration with some extra steps. The procedure can be summarized as:
+
+1. Power off the RZBoard
+2. Configure BOOT parameters:
+   1. **BOOT2**=0 (no flywire strapping J19-pin1 J1-pin2)
+   2. **BOOT1**=0 by strapping SW1.1 = ON
+   3. **BOOT0**=1 by removing the SD card from MicroSD slot
+3. Deploy system image to micro SD (covered below)
+4. Insert micro SD card into RZBoard
+5. Power on the RzBoard
+
+Here is an image depicting the boot configuration:
+![QSPI Configuration](qspi_boot_configuration.png)
+
+Follow steps 1 and 2 before continuing.
+
+### Writing to micro SD
+
+Writing to the micro SD is trivial thanks to Ubuntu's build in disk image writer tool. Here are the steps with some visual aid.
+
+Insert your micro SD card into your Ubuntu machine. Personally, I use a USB C hub for this.
+
+Find your .wic file in the ubuntu File explorer. Right click > `Open With Disk Image Writer`
+
+![open-with-disk-image-writer](open_with_disk_image_writer_wic.png)
+
+Now, select the micro SD in the list of available disks.
+
+![select-micro-sd](select_sd_wic.png)
+
+Begin writing by clicking `Start Restoring...`.
+
+![start-writing](start_restoring_wic.png)
+
+Confirm you want to write the SD card by clicking `Restore`.
+
+![confirm-restore](restore_wic.png)
+
+The disk writing process will now begin, and the image writer will notify you the process is complete. Once the process is complete, you should see how the micro SD is now partitioned:
+
+![sd-partitioned](partitions_wic.png)
+
+The device tree and kernel are in the 500 MB FAT32 partition, while the rootfs is placed in the 4.1 GB Ext4 partition.
+
+Make sure to Eject the micro SD in software before physically ejecting it. Next, insert the micro SD into the RzBoard before powering the board on.
+
+Here is an example of the micro SD boot logs:
+
+![micro-sd-boot](uboot_logs_sd.png)
+
+Look how easy the micro sd process is- go ahead and login!
+
+**Username**: root
+
+**Password**: avnet
+
+
 </details>
+
 
 ## Network Deployment & Booting
 
