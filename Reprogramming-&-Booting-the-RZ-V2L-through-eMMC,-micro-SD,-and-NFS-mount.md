@@ -35,8 +35,13 @@ Difficulty: Intermediate
     - [Micro SD Overview](#micro-sd-overview)
     - [Writing to micro SD](#writing-to-micro-sd)
   - [Network Deployment \& Booting](#network-deployment--booting)
-  - [TODO: UPDATE BELOW](#todo-update-below)
-  - [Deploying to RzBoard V2L](#deploying-to-rzboard-v2l)
+    - [Gather the Files](#gather-the-files-1)
+    - [Network Boot Overview](#network-boot-overview)
+      - [Setup and Configuration of Ubuntu Machine](#setup-and-configuration-of-ubuntu-machine)
+      - [Configure your TFTP server](#configure-your-tftp-server)
+      - [Configure your NFS server](#configure-your-nfs-server)
+      - [Set a Static IP Address for Ubuntu PC's Ethernet Interface](#set-a-static-ip-address-for-ubuntu-pcs-ethernet-interface)
+      - [Setup a Custom U-Boot Configuration](#setup-a-custom-u-boot-configuration)
   - [Feedback and Contributions](#feedback-and-contributions)
 
 ## Prerequisites
@@ -442,15 +447,208 @@ Look how easy the micro sd process is- go ahead and login!
 
 </details>
 
-
 ## Network Deployment & Booting
+
+This section will detail the network boot process, assuming you've already completed the steps of *The shared bootloader process* section above.
 
 <details>
   <summary>Click to expand/collapse Network Deployment & Booting</summary>
-## TODO: UPDATE BELOW
-## Deploying to RzBoard V2L
-</details>
 
+### Gather the Files
+
+This section depends upon three files:
+
+| Image | File Name | Description |
+|-|-|-|
+| Kernel Image | Image-rzboard.bin | Contains the linux kernel (on the order of 20 MB) |
+| DTB | rzboard.dtb | Contains the device tree (dtb) ( on the order 50 kB) |
+| Rootfs Image | avnet-core-image-rzboard.tar.bz2 | Contains the root filesystem (rootfs) (on the order of 2 GB) |
+
+After gathering these files, you are ready to setup your Ubuntu machine for network deployment.
+
+### Network Boot Overview
+
+Network boot requires a custom QSPI boot configuration on the RzBoard with a nfs and tftp server setup on an Ubuntu machine. The procedure can be summarized as:
+
+1. Power off the RZBoard
+2. Configure BOOT parameters:
+   1. **BOOT2**=0 (no flywire strapping J19-pin1 J1-pin2)
+   2. **BOOT1**=0 by strapping SW1.1 = ON
+   3. **BOOT0**=1 by removing the SD card from MicroSD slot
+3. Initialize NFS and TFTP server on Ubuntu machine
+   1. Deploy system image and DTB to TFTP server
+   2. Deploy rootfs to NFS server
+4. Power on the RzBoard
+5. Configure RzBoard for NFS boot in U-Boot
+6. Reboot RzBoard
+
+Here is an image depicting the boot configuration:
+![QSPI Configuration](qspi_boot_configuration.png)
+
+Follow steps 1 and 2 before continuing.
+
+#### Setup and Configuration of Ubuntu Machine
+
+First, you must download nfs and tftp server dependencies; then create a directory to serve the kernel and DTB out of.
+
+```bash
+$ sudo apt-get update
+$ sudo apt-get install tftp tftpd-hpa nfs-common nfs-kernel-server cu
+$ sudo mkdir /tftpboot
+```
+
+#### Configure your TFTP server
+
+Configure your tftp server for serving out of `/tftpboot` on port 69. This requires sudo permissions. For example
+
+```bash
+sudo vi /etc/default/tftpd-hpa
+```
+
+Update the params to look like:
+
+```text
+TFTP_USERNAME="tftp"
+TFTP_DIRECTORY="/tftpboot"
+TFTP_ADDRESS=":69"
+TFTP_OPTIONS="--secure"
+```
+
+Start the TFTP server, then confirm it has started using the commands below:
+
+```bash
+$ sudo systemctl enable tftpd-hpa
+$ sudo systemctl restart tftpd-hpa
+
+$ sudo chmod 777 /tftpboot
+$ sudo echo “Hello” > /tftpboot/hello.txt
+$ sudo tftp localhost
+> get hello.txt
+```
+
+If no error message is displayed, the TFTP server is successfully started. Enter `q` to exit from the tftp prompt
+
+> Note: If above command did not show the expected result, then you should restart the Ubuntu hostPC, and try this again
+
+Locate RZBoard's Linux kernel Image file and dtb file, then move/copy these into the TFTP server folder at /tftpboot. **The image file should be shortened to Image.bin, while the DTB file should be renamed to rzboard.dtb.** Renaming these files will make our U-Boot configuration later easier.
+
+For example, my most recent build files looked like this originally (at my build path `/home/username/code/rzv2l/main/yocto_rzboard/build/tmp/deploy/images/rzboard`):
+
+```text
+Image--5.10.145+gitAUTOINC+fe9d9833ad-r1-rzboard-20230915143205.bin
+rzboard--5.10.145+gitAUTOINC+fe9d9833ad-r1-rzboard-20230915143205.dtb
+```
+
+```bash
+ls /tftpboot
+Image.bin  rzboard.dtb
+```
+
+#### Configure your NFS server
+
+Start the NFS server and create a directory for RZBoard's NFS service:
+
+```bash
+$ sudo /etc/init.d/nfs-kernel-server start
+$ sudo mkdir /nfs/rzv2l -p
+```
+
+Modify the NFS server configuration, by adding the following line at end of the `/etc/exports` file:
+
+```bash
+$ vi /etc/exports
+```
+
+```text
+…
+/nfs/rzv2l *(rw,no_subtree_check,sync,no_root_squash)
+```
+
+Refresh the NFS server, then confirm the NFS server is successfully started by executing the following command. If the same result is shown, the NFS server is successfully started.
+
+```bash
+$ sudo exportfs -a
+$ showmount -e localhost
+
+Export list for localhost:
+/nfs/rzv2l *
+```
+
+Note: If above command did not show the expected result, please restart the Ubuntu PC, and try it again.
+
+Locate the large Linux filesystem archive file. My most recent build output `avnet-core-image-rzboard-20230919181523.rootfs.tar.bz2` for example, and **rename the file to avnet-core-image-rzboard.rootfs.tar.bz2** . Finally, execute the following command on the Ubuntu host PC (with NFS server already started) to extract the RZBoard file system into the NFS server folder:
+
+```bash
+$ sudo tar xfj <PATH_to_FILE>/avnet-core-image-rzboard.tar.bz2 -C /nfs/rzv2l
+```
+
+The rootfs should extract into the `/nfs/rzv2l` directory as follows:
+
+```bash
+$ ls /nfs/rzv2l
+bin  boot  dev  etc  home  lib  lib64  media  mnt  proc  run  sbin  sys  tmp  usr  var
+```
+
+#### Set a Static IP Address for Ubuntu PC's Ethernet Interface
+
+For the Ethernet communication between host PC and RZBoard, the IP address of the Ubuntu PC must be static. Implement this using one of these two methods:
+
+- Configure the DHCP server of your network router to reserve / always assign the same IP address (eg. 192.168.1.77) to the Ubuntu host PC
+- Alternatively, disable the default network settings on the Ubuntu PC, then create a new network netplan.yaml file, specifying this static IP address. eg.Disable the network settings:
+
+```bash
+$ sudo mv /etc/netplan/01-network-manager-all.yaml /etc/netplan/01-network-manager-all.yaml.disabled
+```
+
+Create `/etc/netplan/99-netcfg.yaml` and add the following line (the name `enp0s3` may be different, depending on environment):
+
+```bash
+network:
+    version: 2
+    ethernets:
+        enp0s3:
+            addresses: [192.168.1.77/24]
+            gateway4: 192.168.1.1
+            nameservers:
+                addresses: [192.168.1.1]
+                search: []
+            optional: true
+```
+
+Restart the network:
+
+```bash
+$ sudo netplan apply
+```
+
+#### Setup a Custom U-Boot Configuration
+
+Immediately following power-up of RZBoard, repeatedly press the ENTER key to interrupt the u-boot autoboot sequence.
+
+At the u-boot console prompt, enter new u-boot environment settings as follows:
+
+```bash
+env default -a
+setenv ipaddr 192.168.1.11
+setenv serverip 192.168.1.77
+setenv netmask 255.255.255.0
+setenv ethaddr 02:11:22:33:44:55
+setenv boot_tftp 'tftpboot 0x48080000 Image.bin; tftpboot 0x48000000 rzboard.dtb; booti 0x48080000 - 0x48000000'
+setenv bootargs root=/dev/nfs rw nfsroot=${​​​​serverip}​​​​​​​​​​​:/nfs/rzv2l,nfsvers=3 ip=${​​​​​​​​​​​ipaddr}​​​​​​​​​​​​​​​​​​:${​​​​​​​​​​​​​​​​​​serverip}​​​​​​​​​​​​​​​​​​::${​​​​​​​​​​​​​​​​​​netmask}​​​​​​​​​​​​​​​​​​:rzv2l:eth0
+setenv bootcmd run boot_tftp
+saveenv
+boot
+```
+
+Entering boot command at end of this list, restarts the bootloader sequence. You should notice some obvious, network-specific U-Boot logs at this point. Example:
+
+![uboot-logs](nfs_boot_uboot_logs.png)
+
+After U-boot, log messages from successful loading of Linux should be displayed.
+
+Now, changes to your ubuntu files in /nfs/rzv2l will be be directly reflected on RZBoard V2L!
+
+</details>
 
 ## Feedback and Contributions
 
