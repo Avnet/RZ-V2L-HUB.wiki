@@ -81,7 +81,7 @@ We will be cloning the following repository *later* in the blog
 
 The [RZ/V2L](https://github.com/Avnet/RZ-V2L-HUB) is a flexible AI on the edge device with several viable embedded linux boot configurations. It is an engineering decision to decide what boot configuration is most appropriate; this project covers general embedded linux booting details, boot configuration tradeoffs and considerations, and lastly, how to deploy and boot through eMMC, micro SD, and the network.
 
-![boot-configurations](boot_options.png)
+![boot_configuration](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/ac91de2d-1991-4d20-8fb9-87e875b1c9d4)
 
 The embedded linux boot process has gathered complexities over the years; but, this project will touch on the primary components relevant to RZBoard V2L. You may also find this project writeup generic enough to help with other embedded linux devices. Thankfully, building embedded linux for arm targets is heavily documented, and you may find resources like the [yocto project](https://docs.yoctoproject.org/) or [Arm Trusted Firmware](https://trustedfirmware-a.readthedocs.io/en/latest/index.html) documentation helpful.
 
@@ -106,7 +106,8 @@ To summarize, the following table describes the **role(s)** and possible **locat
 | Rootfs | The operating system files and directories. Mounted by the kernel during the boot process. | eMMC, micro SD, or NFS server |
 
 Now, review the boot configurations diagram below.
-![boot-configurations](boot_options.png)
+
+![boot_configuration](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/aae00cdb-39ce-4d70-8399-05da86a4c642)
 
 You can see the RzV2L Linux bootloader is *common* to the 3 boot configurations. To elaborate, the 3 bootloader files: image writer, Bl2 image, and FIP image are required to be flashed to RZBoard V2L before using any specific boot configuration. For micro SD and network booting, the bootloader must be flashed to QSPI; for eMMC booting, the bootloader must be flashed to eMMC. This is as simple as specifying a parameter in your RzBoard V2L flashing utility.
 
@@ -410,7 +411,8 @@ Booting from SD card requires a QSPI boot configuration with some extra steps. T
 5. Power on the RzBoard
 
 Here is an image depicting the boot configuration:
-![QSPI Configuration](qspi_boot_configuration.png)
+
+![qspi_boot_configuration](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/94068d32-30a0-44f4-b204-155ca9181be7)
 
 Follow steps 1 and 2 before continuing.
 
@@ -422,23 +424,23 @@ Insert your micro SD card into your Ubuntu machine. Personally, I use a USB C hu
 
 Find your .wic file in the ubuntu File explorer. Right click > `Open With Disk Image Writer`
 
-![open-with-disk-image-writer](open_with_disk_image_writer_wic.png)
+![open_with_disk_image_writer_wic](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/8c8f64e9-341e-4c81-b25c-1109a3ce6dca)
 
 Now, select the micro SD in the list of available disks.
 
-![select-micro-sd](select_sd_wic.png)
+![select_sd_wic](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/c1ba8959-3b48-45ab-9e70-80d5e323e28d)
 
 Begin writing by clicking `Start Restoring...`.
 
-![start-writing](start_restoring_wic.png)
+![start_restoring_wic](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/f4c7b863-0de8-442b-b2a7-a7ce102249bb)
 
 Confirm you want to write the SD card by clicking `Restore`.
 
-![confirm-restore](restore_wic.png)
+![restore_wic](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/281a1bd5-618a-4a13-bdff-bbc551666775)
 
 The disk writing process will now begin, and the image writer will notify you the process is complete. Once the process is complete, you should see how the micro SD is now partitioned:
 
-![sd-partitioned](partitions_wic.png)
+![partitions_wic](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/82c9f965-1155-48c6-a15d-980b2b430773)
 
 The device tree and kernel are in the 500 MB FAT32 partition, while the rootfs is placed in the 4.1 GB Ext4 partition.
 
@@ -446,7 +448,7 @@ Make sure to Eject the micro SD in software before physically ejecting it. Next,
 
 Here is an example of the micro SD boot logs:
 
-![micro-sd-boot](uboot_logs_sd.png)
+![uboot_logs_sd](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/6677d1e7-befd-4366-abb2-1521af9c8b3f)
 
 Look how easy the micro sd process is- go ahead and login!
 
@@ -493,7 +495,8 @@ Network boot requires a custom QSPI boot configuration on the RzBoard with a nfs
 6. Reboot RzBoard
 
 Here is an image depicting the boot configuration:
-![QSPI Configuration](qspi_boot_configuration.png)
+
+![qspi_boot_configuration](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/94068d32-30a0-44f4-b204-155ca9181be7)
 
 Follow steps 1 and 2 before continuing.
 
@@ -652,7 +655,7 @@ boot
 
 Entering boot command at end of this list, restarts the bootloader sequence. You should notice some obvious, network-specific U-Boot logs at this point. Example:
 
-![uboot-logs](nfs_boot_uboot_logs.png)
+![nfs_boot_uboot_logs](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/8d069462-a5f2-462a-9449-7d6caef98875)
 
 After U-boot, log messages from successful loading of Linux should be displayed.
 
