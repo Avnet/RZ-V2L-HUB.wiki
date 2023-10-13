@@ -1,4 +1,5 @@
-# Mastering RZBoardV2L Deployment: Understanding eMMC, Micro SD, and Network Boot!
+# Mastering RZBoardV2L Deployment: Understanding eMMC, Micro SD, and Network Boot
+
 Optimize your RZ/V2L deployment process while learning best practices
 
 ![rzboard_v2l](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b09ad2b2-0074-4d58-830c-b674c32adbc5)
@@ -11,7 +12,7 @@ Difficulty: Intermediate
 
 ## Table of Contents
 
-- [Mastering RZBoardV2L Deployment: Understanding eMMC, Micro SD, and Network Boot!](#mastering-rzboardv2l-deployment-understanding-emmc-micro-sd-and-network-boot)
+- [Mastering RZBoardV2L Deployment: Understanding eMMC, Micro SD, and Network Boot](#mastering-rzboardv2l-deployment-understanding-emmc-micro-sd-and-network-boot)
   - [Tutorial Time](#tutorial-time)
   - [Table of Contents](#table-of-contents)
   - [Prerequisites](#prerequisites)
@@ -27,15 +28,16 @@ Difficulty: Intermediate
     - [Software \& Ubuntu Configuration](#software--ubuntu-configuration)
       - [Gather the Files](#gather-the-files)
       - [Flashing](#flashing)
+  - [Running Serial Sessions with RZBoard V2L](#running-serial-sessions-with-rzboard-v2l)
   - [eMMC Deployment \& Booting](#emmc-deployment--booting)
     - [Gather the File](#gather-the-file)
     - [Launching](#launching)
   - [Micro SD Deployment \& Booting](#micro-sd-deployment--booting)
-    - [Gather the File](#gather-the-file-1)
+    - [Gather the WIC File](#gather-the-wic-file)
     - [Micro SD Overview](#micro-sd-overview)
     - [Writing to micro SD](#writing-to-micro-sd)
   - [Network Deployment \& Booting](#network-deployment--booting)
-    - [Gather the Files](#gather-the-files-1)
+    - [Gather the .bin, .dtb, and .bz2 files](#gather-the-bin-dtb-and-bz2-files)
     - [Network Boot Overview](#network-boot-overview)
       - [Setup and Configuration of Ubuntu Machine](#setup-and-configuration-of-ubuntu-machine)
       - [Configure your TFTP server](#configure-your-tftp-server)
@@ -124,7 +126,7 @@ Understanding the core difference between boot configurations, practical tradeof
 | Dev. or Prod. | Generally, prod. | Either | Either (makes dev iteration faster) |
 | Maintenance | Replace board | Replace SD card | Centralized maintenance, but have to maintain network health |
 
-In summary: eMMC and SD cards have similar pros/cons derived from hardware specs, while network boot tradeoffs are mostly determined by network capabilities. 
+In summary: eMMC and SD cards have similar pros/cons derived from hardware specs, while network boot tradeoffs are mostly determined by network capabilities.
 
 So, when should you pick one boot configuration over the other? Here are some examples/use cases.
 
@@ -212,7 +214,6 @@ When performing a `--bootloader` flash, follow the flash writer output. The gene
 
 [Because I just implemented the --qspi feature for the rzboard_flash_util](https://github.com/Avnet/rzboard_flash_util/pull/12), I'll showcase my usage of the utility in preparation for a micro SD boot.
 
-
 ```bash
 $ python flash_rzboard.py --qspi --bootloader
 Please power on board. Make sure boot2 is strapped.
@@ -226,6 +227,15 @@ Flashing FIP image to QSPI
 Done flashing FIP image to QSPI
 Done flashing bootloader!
 ```
+
+## Running Serial Sessions with RZBoard V2L
+
+Ready to boot your RzBoard and interact with it? Need to modify U-Boot parameters before launching? Here are the default serial port parameters for the debug port you're using to flash:
+
+- Baud rate: 115200
+- Data bits: 8
+- Parity: None
+- Stop bits: 1
 
 ## eMMC Deployment & Booting
 
@@ -378,7 +388,7 @@ This section will detail the final step of flashing the linux system image to mi
 <details>
   <summary>Click to expand/collapse Micro SD Deployment & Booting</summary>
 
-### Gather the File
+### Gather the WIC File
 
 This section depends upon one image file:
 
@@ -454,7 +464,7 @@ This section will detail the network boot process, assuming you've already compl
 <details>
   <summary>Click to expand/collapse Network Deployment & Booting</summary>
 
-### Gather the Files
+### Gather the .bin, .dtb, and .bz2 files
 
 This section depends upon three files:
 
@@ -623,7 +633,7 @@ $ sudo netplan apply
 
 #### Setup a Custom U-Boot Configuration
 
-Immediately following power-up of RZBoard, repeatedly press the ENTER key to interrupt the u-boot autoboot sequence.
+Open a serial terminal like putty/screen/minicom & connect with the default settings in the *Running Serial Sessions with RZBoard V2L* section above. Power on your RZBoard V2L. Immediately following power-up of RZBoard, repeatedly press the ENTER key in your serial terminal to interrupt the u-boot autoboot sequence.
 
 At the u-boot console prompt, enter new u-boot environment settings as follows:
 
