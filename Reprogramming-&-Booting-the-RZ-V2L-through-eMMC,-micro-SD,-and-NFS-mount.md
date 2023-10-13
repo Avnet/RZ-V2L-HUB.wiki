@@ -135,7 +135,7 @@ So, when should you pick one boot configuration over the other? Here are some ex
 - Micro SD card booting might be more applicable if you plan to replace or swap SD cards often- think **trail cam**.
 - Network booting is very strong for development iteration & centralized maintenance, but maintaining the network comes with its own challenges. Think **distributed camera system in a building/warehouse, or application development**.
 
-How do you use these methds in practice? Later sections of this project will cover the shared bootloader process and configuration-specific processes for eMMC, micro SD, and network booting.
+How do you use these methods in practice? Later sections of this project will cover the shared bootloader process and configuration-specific processes for eMMC, micro SD, and network booting.
 
 ## The shared bootloader process
 
