@@ -92,7 +92,8 @@ Once the reader has an understanding of embedded linux booting and decides upon 
 ## Understanding Embedded Linux Booting
 
 Pressing the power switch on the RZBoard V2L is activating an event sequence similar to other linux devices.
-![boot-sequence](boot_sequence_diagram.png)
+
+![boot_sequence_diagram](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/67ccbcb9-253e-40c1-928a-d2716f8b8bf6)
 
 The boot process involves: bootloader startup, launching the kernel, and parsing the device tree binary (DTB) and root filesystem (rootfs). RZBoard V2L specifically uses [UBoot](https://en.wikipedia.org/wiki/Das_U-Boot), and the kernel/dtb/rootfs components of the build are managed by the various yocto layers present in the build process- read more [here](https://www.hackster.io/lucas-keller/build-deploy-run-a-qt-enabled-image-on-the-rzboard-v2l-de6c41) or [here (src)](https://github.com/Avnet/meta-rzboard).
 
