@@ -64,7 +64,6 @@ Before you begin, make sure you have the following hardware and software in plac
   - USB Mouse
   - USB Keyboard
   - USB-Serial adapter cable (I'm using PL2303TA)
-  - 1x Ethernet cable
 - **For Micro-SD Boot**
   - 1x Micro-SD 32 GB
   - 1x micro-SD-USB adapter
