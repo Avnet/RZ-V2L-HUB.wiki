@@ -65,6 +65,14 @@ Growing # of devices/PCBs...
 
 ## Requirements
 
+Before gathering data or training models, we should establish application requirements and/or expectations. After all, PCB defects come in many forms, and manufacturing requirements are company specific. Some sensible requirements that should be relatable to manufactures are:
+
+1) Real time application capabilities (15+ FPS from end to end)
+2) Model capable of detecting short circuits, open circuits, and missing holes
+3) Model accuracy above 50% (using Edge Impulse' definition of accuracy covered later)
+
+Additionally, we expect our trained models to be easily exported to the edge. Thankfully, Edge Impulse provides several formats suitable for customized solutions or quick testing. Examples will be covered in the final sections of this blog.
+
 ## Gathering Data
 
 ## Impulse Design & Iteration
@@ -129,7 +137,9 @@ Wow! Surprisingly bad model performance; not much to talk about here. I tried a 
 
 ## Model Selection
 
-Of the displayed training results, its clear FOMO is a highly-performant model for us. Specifically, the 290x290 RGB 60 epoch session. I would love to see what sort of results can be achieved with more compute and time! At this point, I knew it was time to begin model testing and deployment with the FOMO model.
+Of the displayed training results, its clear FOMO is performing better than its competitors. Specifically, the 290x290 RGB 60 epoch model results are great. I would love to see what sort of results can be achieved with more compute and time! 
+
+At this point, I knew it was time to begin model testing and deployment with the FOMO model.
 
 ## Model Testing
 
@@ -155,12 +165,233 @@ Edge Impulse offers [several ways to deploy models](https://docs.edgeimpulse.com
 
 In this section, I'll detail deploying the FOMO model as a C++ SDK. This solution offers boilerplate to build performant application code around DRP-AI and model weights. If you want to see immediate model testing, visit the *Deploy as a Pre-Built Firmware* section.
 
-TODO:
-Generate and Download pkg
-write main file
-copy model weights from test tab
-compile
-run & compare
+Firstly, deploying as a customizable c++ library is as simple as visiting the "Deployment" tab and kicking off a "C++ library" deployment job.
+
+![deploy-c++-gif](deploy_c++_model.gif)
+
+Once your job is done, you'll get a deployment pop up:
+
+![deploy-c++-popup](built_c++_lib.png)
+
+Simply click the model in the top right to download it.
+
+![download-c++-pkg](download_c++_lib.png)
+
+Edge impulse has great material on [deploying your model as a c++ library](https://docs.edgeimpulse.com/docs/run-inference/cpp-library/deploy-your-model-as-a-c-library). The high level steps to get the model running on the edge are as follows:
+
+1. Extract library contents from the zip file
+2. Create a main.cpp file that utilizes the c++ library
+3. Update the supplied CMakeLists.txt with your new main file
+4. Deploy the library to the edge
+5. Build and execute the main file
+
+Ofcourse, you could cross-compile or create a yocto recipe for the model in production, but we will take the fast approach as all build dependencies exist on the edge. Refer to the Edge Impulse blog material if you get stuck! Below is a high-level step through the process.
+
+Extract the file zip contents into a path of your choice. Verify the conents look something like this:
+
+```bash
+» tree -L 2
+.
+├── CMakeLists.txt
+├── edge-impulse-sdk
+│   ├── classifier
+│   ├── cmake
+│   ├── CMSIS
+│   ├── dsp
+│   ├── LICENSE
+│   ├── LICENSE-apache-2.0.txt
+│   ├── porting
+│   ├── README.md
+│   ├── sources.txt
+│   ├── tensorflow
+│   └── third_party
+├── model-parameters
+│   ├── model_metadata.h
+│   └── model_variables.h
+└── tflite-model
+    └── drpai_model.h
+
+13 directories, 12 files
+```
+
+Create the main.cpp file at the library root.
+
+`touch main.cpp`
+
+Copy the following file contents:
+
+```c++
+#include <stdio.h>
+
+#include "edge-impulse-sdk/classifier/ei_run_classifier.h"
+
+// Callback function declaration
+static int get_signal_data(size_t offset, size_t length, float *out_ptr);
+
+// Raw features copied from test sample (Edge Impulse > Model testing)
+static float input_buf[] = {
+};
+
+int main(int argc, char **argv) {
+    
+    signal_t signal;            // Wrapper for raw input buffer
+    ei_impulse_result_t result; // Used to store inference output
+    EI_IMPULSE_ERROR res;       // Return code from inference
+
+    // Calculate the length of the buffer
+    size_t buf_len = sizeof(input_buf) / sizeof(input_buf[0]);
+
+    // Make sure that the length of the buffer matches expected input length
+    if (buf_len != EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE) {
+        printf("ERROR: The size of the input buffer is not correct.\r\n");
+        printf("Expected %d items, but got %d\r\n", 
+                EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE, 
+                (int)buf_len);
+        return 1;
+    }
+
+    // Assign callback function to fill buffer used for preprocessing/inference
+    signal.total_length = EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE;
+    signal.get_data = &get_signal_data;
+
+    // Perform DSP pre-processing and inference
+    res = run_classifier(&signal, &result, false);
+
+    // Print return code and how long it took to perform inference
+    printf("run_classifier returned: %d\r\n", res);
+    printf("Timing: DSP %d ms, inference %d ms, anomaly %d ms\r\n", 
+            result.timing.dsp, 
+            result.timing.classification, 
+            result.timing.anomaly);
+
+    // Print the prediction results (object detection)
+#if EI_CLASSIFIER_OBJECT_DETECTION == 1
+    printf("Object detection bounding boxes:\r\n");
+    for (uint32_t i = 0; i < EI_CLASSIFIER_OBJECT_DETECTION_COUNT; i++) {
+        ei_impulse_result_bounding_box_t bb = result.bounding_boxes[i];
+        if (bb.value == 0) {
+            continue;
+        }
+        printf("  %s (%f) [ x: %u, y: %u, width: %u, height: %u ]\r\n", 
+                bb.label, 
+                bb.value, 
+                bb.x, 
+                bb.y, 
+                bb.width, 
+                bb.height);
+    }
+
+    // Print the prediction results (classification)
+#else
+    printf("Predictions:\r\n");
+    for (uint16_t i = 0; i < EI_CLASSIFIER_LABEL_COUNT; i++) {
+        printf("  %s: ", ei_classifier_inferencing_categories[i]);
+        printf("%.5f\r\n", result.classification[i].value);
+    }
+#endif
+
+    // Print anomaly result (if it exists)
+#if EI_CLASSIFIER_HAS_ANOMALY == 1
+    printf("Anomaly prediction: %.3f\r\n", result.anomaly);
+#endif
+
+    return 0;
+}
+
+// Callback: fill a section of the out_ptr buffer when requested
+static int get_signal_data(size_t offset, size_t length, float *out_ptr) {
+    for (size_t i = 0; i < length; i++) {
+        out_ptr[i] = (input_buf + offset)[i];
+    }
+
+    return EIDSP_OK;
+}
+```
+
+**Notice this application expects a sample in the form of a raw data buffer to perform inference upon.** Thus, we must pick a sample with known model output results, download the raw sample data, and compare the Edge Impulse inference results with our local results to ensure the library is functioning properly. Lets do that!
+
+![get-raw-values](get_raw_values.gif)
+
+Now, we just have to get our main compiled and deployed to our RZBoard!
+
+Update the CMakeLists.txt to look like the following:
+
+```CMakeLists
+cmake_minimum_required(VERSION 3.13.1)
+
+Project(app)
+
+add_executable(app
+main.cpp)
+
+if(NOT TARGET app)
+     message(FATAL_ERROR "Please create a target named 'app' (ex: add_executable(app)) before adding this file")
+endif()
+
+include(edge-impulse-sdk/cmake/utils.cmake)
+add_subdirectory(edge-impulse-sdk/cmake/zephyr)
+
+RECURSIVE_FIND_FILE_APPEND(MODEL_SOURCE "tflite-model" "*.cpp")
+target_include_directories(app PRIVATE .)
+
+# add all sources to the project
+target_sources(app PRIVATE ${MODEL_SOURCE})
+```
+
+SCP the library to your RZBoard. Go to the library directory.
+
+Make a build directory and begin compiling the source (this will take some time on RZBoard).
+
+```bash
+root@rzboard:/defect-detection# ls
+CMakeLists.txt  edge-impulse-sdk  main.cpp  model-parameters  tflite-model
+root@rzboard:/defect-detection# mkdir build
+root@rzboard:/defect-detection# cd build/
+root@rzboard:/defect-detection/build# ls
+root@rzboard:/defect-detection/build# cmake ..
+-- The C compiler identification is GNU 9.3.0
+-- The CXX compiler identification is GNU 9.3.0
+-- Check for working C compiler: /usr/bin/cc
+-- Check for working C compiler: /usr/bin/cc -- works
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Check for working CXX compiler: /usr/bin/c++
+-- Check for working CXX compiler: /usr/bin/c++ -- works
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /defect-detection/build
+root@rzboard:/defect-detection/build# make
+...
+```
+
+Lastly, run the source and validate the results against your Edge Impulse sample!
+
+```bash
+$ ./app 
+run_classifier returned: 0
+Timing: DSP 12 ms, inference 0 ms, anomaly 0 ms
+Object detection bounding boxes:
+  missing_hole (0.852539) [ x: 63, y: 42, width: 7, height: 7 ]
+  short_circuit (0.978027) [ x: 63, y: 49, width: 7, height: 7 ]
+  short_circuit (0.978027) [ x: 91, y: 56, width: 7, height: 7 ]
+  short_circuit (0.949219) [ x: 126, y: 112, width: 7, height: 14 ]
+  short_circuit (0.976074) [ x: 91, y: 119, width: 7, height: 14 ]
+  short_circuit (0.918457) [ x: 49, y: 203, width: 7, height: 14 ]
+```
+
+Edge Impulse close up:
+
+![sample-closeup](sample_prediction_closeup.png)
+
+Great, this model correctly finds all short circuits and erroneously detects a missing hole! The results & confidence scores are just as expected for this sample. Production solutions would now begin building up the application around this library.
+
+However, if you want to see a solution integrated with camera backends and a webserver, check out the *Deploy as a Pre-Built Firmware* section!
 
 ### Deploy as a Pre-Built Firmware
 
