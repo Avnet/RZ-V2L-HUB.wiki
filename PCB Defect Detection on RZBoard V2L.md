@@ -53,6 +53,7 @@ Before you begin, make sure you have the following hardware and software in plac
 
 - 1x FHD USB Webcam (I'm using DEPSTECH D04)
 - USB-Serial adapter cable (I'm using PL2303TA)
+- 1x ethernet cable
 
 ### Packages, Software, and References
 
@@ -65,6 +66,7 @@ This blog assumes the reader is running an RZBoard V2L with a BSP from VLP 3.0.2
 ## Introduction
 
 Growing # of devices/PCBs...
+<!-- TODO! -->
 
 ## Requirements
 
@@ -78,6 +80,11 @@ Additionally, we expect our trained models to be easily exported to the edge. Th
 
 ## Gathering Data
 
+Be prepared for the most conveniant data gethering of all time...
+
+<!-- TODO: gif clicking clone project -->
+<!-- TODO: talk train/test split -->
+
 ## Impulse Design & Iteration
 
 Knowing our requirements and having our data gathered, we are prepared to begin training! The newest problem is: what model is optimal for the RZBoard and supplied Edge Impulse resources? While there are several hints to put us on the right path, finding our model and training parameters will be an iterative process.
@@ -88,7 +95,11 @@ The following sections will cover my training experiences so you can build off o
 
 ### Create Impulse
 
+<!-- TODO! -->
+
 ### Image
+
+<!-- TODO! -->
 
 ### Model1
 
