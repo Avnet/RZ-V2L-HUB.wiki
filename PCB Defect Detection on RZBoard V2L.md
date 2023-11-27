@@ -1,4 +1,5 @@
 # PCB Defect Detection on RZBoard V2L
+
 Detecting short circuits, open circuits, and missing holes in PCB boards with Edge Impulse and RZBoard V2L
 
 ![rzboard_v2l](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b09ad2b2-0074-4d58-830c-b674c32adbc5)
@@ -34,6 +35,8 @@ Difficulty: Intermediate
   - [Model Deployment](#model-deployment)
     - [Deploy as a Customizable Library](#deploy-as-a-customizable-library)
     - [Deploy as a Pre-Built Firmware](#deploy-as-a-pre-built-firmware)
+      - [Install the Edge Impulse Linux CLI](#install-the-edge-impulse-linux-cli)
+      - [Connect RZBoard to Edge Impulse](#connect-rzboard-to-edge-impulse)
   - [Feedback and Contributions](#feedback-and-contributions)
 
 ## Prerequisites
@@ -69,7 +72,7 @@ Before gathering data or training models, we should establish application requir
 
 1) Real time application capabilities (15+ FPS from end to end)
 2) Model capable of detecting short circuits, open circuits, and missing holes
-3) Model accuracy above 50% (using Edge Impulse' definition of accuracy covered later)
+3) Model accuracy above 50% on the hold out set- where detecting one defect out of several is sufficient.
 
 Additionally, we expect our trained models to be easily exported to the edge. Thankfully, Edge Impulse provides several formats suitable for customized solutions or quick testing. Examples will be covered in the final sections of this blog.
 
@@ -149,11 +152,13 @@ The results came back for analysis. Lets start by looking at the test graph.
 
 ![fomo-test-graph](fomo_model_testing_graph.png)
 
-**33.36% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. BUT WAIT! For the use case of defect filtering or [MTBF](https://en.wikipedia.org/wiki/Mean_time_between_failures) analysis, identifying a *single* defect on a board is sufficient. This implies that our model could be performing better than expected, if we are frequently detecting some, but not all of the defects. We will need to verify by looking at individual test samples. Here is an arbitrary screenshot of some labeled samples:
+**33.36% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. Additionally, I ran a script to count the % of all f1 scores above 50%; the result was 76%! In my opinion, the full testing data should be given to all Edge Impulse users for analysis.
+
+**BUT WAIT!** For the use case of defect filtering or [MTBF](https://en.wikipedia.org/wiki/Mean_time_between_failures) analysis, identifying a *single* defect on a board is sufficient. This implies that our model could be performing better than expected, if we are frequently detecting some, but not all of the defects. We should verify by looking at individual test samples. Here is an arbitrary screenshot of some labeled samples:
 
 ![fomo-test-list](fomo_model_testing_list.png)
 
-This list is very promising. It is clear that our model is consistently detecting some, but not all occurrences of open circuit and short circuit defects. Additionally, looking through the confusion matrix and sample data, the model is great at detecting missing hole defects (88.8% accuracy). Ultimately, it will be up to manufacturers to define what is most important to them: precision or recall; however, it's been demonstrated training and testing on Edge Impulse can quickly yield impressive results.
+This list is very promising. It is clear that our model is consistently detecting some, but not all occurrences of open circuit and short circuit defects. Additionally, looking through the confusion matrix and sample data, the model is great at detecting missing hole defects (88.8% accuracy on validation set). Ultimately, it will be up to manufacturers to define what is most important to them: precision or recall; however, it's been demonstrated training and testing on Edge Impulse can quickly yield impressive results.
 
 Now, lets deploy the model for on-board testing with RZBoard V2L.
 
@@ -397,11 +402,25 @@ However, if you want to see a solution integrated with camera backends and a web
 
 Lastly, I'll describe deploying the FOMO model and firmware through the edge impulse CLI. This solution grants a rapid way to demo model performance on the edge, automatically making use of DRP-AI and camera peripherals.
 
-TODO:
-Do this again from scratch & document process
-enter CLI commands
-run model
-view browser code
+#### Install the Edge Impulse Linux CLI
+
+Connect RZBoard to the internet and establish a shell connection. Send the following command:
+
+`npm config set user root && npm install edge-impulse-linux -g --unsafe-perm`
+
+#### Connect RZBoard to Edge Impulse
+
+With the RZBoard node dependencies setup, and a camera connected, run the following command:
+
+`edge-impulse-linux-runner`
+
+Step through the command prompt as necessary.
+
+You should see a pop-up to view model output through a web browser. Visit that link in a LAN browswer to see the model running inference in real time! Here is an example of my local job and a perfectly good PCB (with bad lighting)...
+
+![edge-impulse-linux-runner](edge-impulse-linux-runner.gif)
+
+In practice, a model with higher resolution input, domain-specific data, and longer training times should yield even better results! Still, this model satisfies all of our original requirements and the model pipeline was quick to iterate upon. **What more can you ask for**!? I'm just glad I'm not spending countless hours fiddling with Nvidia Drivers :). I hope you found this blog demonstrative of RZBoard/Edge Impulse ML capabilities!
 
 ## Feedback and Contributions
 
