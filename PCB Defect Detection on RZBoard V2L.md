@@ -22,16 +22,17 @@ Difficulty: Intermediate
     - [Packages, Software, and References](#packages-software-and-references)
   - [Introduction](#introduction)
   - [Requirements](#requirements)
-  - [Gathering Data](#gathering-data)
+  - [Gathering Data \& Device Setup](#gathering-data--device-setup)
   - [Impulse Design \& Iteration](#impulse-design--iteration)
     - [Create Impulse](#create-impulse)
     - [Image](#image)
-    - [Model1](#model1)
-    - [Model2](#model2)
-    - [Model3](#model3)
-    - [Model4](#model4)
+    - [YOLOv5 Training](#yolov5-training)
+    - [FOMO Training, Grayscale](#fomo-training-grayscale)
+    - [FOMO Training, RGB](#fomo-training-rgb)
+    - [Mobilenet Training](#mobilenet-training)
   - [Model Selection](#model-selection)
   - [Model Testing](#model-testing)
+    - [How good is the model, really?](#how-good-is-the-model-really)
   - [Model Deployment](#model-deployment)
     - [Deploy as a Customizable Library](#deploy-as-a-customizable-library)
     - [Deploy as a Pre-Built Firmware](#deploy-as-a-pre-built-firmware)
@@ -78,12 +79,19 @@ Before gathering data or training models, we should establish application requir
 
 Additionally, we expect our trained models to be easily exported to the edge. Thankfully, Edge Impulse provides several formats suitable for customized solutions or quick testing. Examples will be covered in the final sections of this blog.
 
-## Gathering Data
+## Gathering Data & Device Setup
 
 Be prepared for the most conveniant data gethering of all time...
 
-<!-- TODO: gif clicking clone project -->
-<!-- TODO: talk train/test split -->
+Visit this [public project link](https://studio.edgeimpulse.com/public/135820/latest) and clone the project for yourself with a button click.
+
+![clone-project](clone_project.gif)
+
+Once that job is done, you are ready to select your target device and take a look at the provided datasets.
+
+![select-device-view-data](select_device_view_data.gif)
+
+**Thankfully, labeled train and test sets have been provided**- we get to spend our time iterating impulse designs.
 
 ## Impulse Design & Iteration
 
@@ -101,7 +109,7 @@ The following sections will cover my training experiences so you can build off o
 
 <!-- TODO! -->
 
-### Model1
+### YOLOv5 Training
 
 Having worked with YOLO before on defect detection, the first model I trained was a YOLOv5 model. With a 320x320 RGB model input, I selected **50** **training cycles** and **0.002** **learning rate.**
 
@@ -113,7 +121,7 @@ An F1 score of 42.4% is not too bad for the first model trained! 42% is obviousl
 
 What about the rest of the model performance? 21 ms inference time -> ~47 FPS... Okay that would be great if true! Ofcourse, there would be all sorts of processing happening at runtime besides inference, but we can definitely work with this inference time. Lets see if we can get a more accurate model.
 
-### Model2
+### FOMO Training, Grayscale
 
 [Solomon](https://www.hackster.io/sologithu) gets 48% on his first model trained, can we beat that? His first model trained is FOMO grayscale at 1024x1024 image size. My intuition tells me that image size is quite large for several reasons. Generally, model complexity scales model training complexity (training time, dataset size, iteration speed). Thankfully, Edge Impulse is giving us foundational models to transfer learn off of, allowing us to use smaller datasets. Still, this image size is quite large for training and edge device deployment.
 
@@ -127,7 +135,7 @@ Wow! 77% F1 score is significantly better! Honestly, its incredible we can get t
 
 Understanding this model cant be deployed to DRP-AI, we have a new target of 77% F1 score with RGB model input!
 
-### Model3
+### FOMO Training, RGB
 
 Naturally, using FOMO to reach 77% seemed like a good idea. I updated my model input to become 290x290 RGB and went back to the FOMO training tab. Selecting **60 training cycles and 0.002 learning rate**, I kicked off a new model.
 
@@ -139,7 +147,7 @@ Anyway, an email came in notifying me of the following model results:
 
 71% F1 score with 8 ms inference time? This looks promising! We didn't achieve the 77%, but we could certainly try with increased training times & some tuning of model input. This seems to imply higher image resolution is a better predictor of model performance than more color channels for our application, but its obviously very early to be confident of that.
 
-### Model4
+### Mobilenet Training
 
 How do other models compare? Edge Impulse also provides Mobilenet SSD, we should give it a try! Edge Impulse does note that [FOMO was designed for a small footprint object detection that performs well for many, small objects](https://edgeimpulse.com/blog/announcing-fomo-faster-objects-more-objects), so FOMO is expected to perform better than Mobilenet SSD for our use case.
 
@@ -163,13 +171,20 @@ The results came back for analysis. Lets start by looking at the test graph.
 
 ![fomo-test-graph](fomo_model_testing_graph.png)
 
-**33.36% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. Additionally, I ran a script to count the % of all f1 scores above 50%; the result was 76%! In my opinion, the full testing data should be given to all Edge Impulse users for analysis.
+**33.36% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. At first sight, this number isn't very impressive.
 
-**BUT WAIT!** For the use case of defect filtering or [MTBF](https://en.wikipedia.org/wiki/Mean_time_between_failures) analysis, identifying a *single* defect on a board is sufficient. This implies that our model could be performing better than expected, if we are frequently detecting some, but not all of the defects. We should verify by looking at individual test samples. Here is an arbitrary screenshot of some labeled samples:
+### How good is the model, really?
+**WAIT!** For the use case of defect filtering or [MTBF](https://en.wikipedia.org/wiki/Mean_time_between_failures) analysis, identifying a *single* defect on a board is sufficient. This implies that our model could be performing far better than that 33% implies. If we are frequently detecting some, but not all of the defects, that's probably okay.
+
+We should check this theory by looking at individual test samples. Here is an arbitrary screenshot of some labeled samples:
 
 ![fomo-test-list](fomo_model_testing_list.png)
 
-This list is very promising. It is clear that our model is consistently detecting some, but not all occurrences of open circuit and short circuit defects. Additionally, looking through the confusion matrix and sample data, the model is great at detecting missing hole defects (88.8% accuracy on validation set). Ultimately, it will be up to manufacturers to define what is most important to them: precision or recall; however, it's been demonstrated training and testing on Edge Impulse can quickly yield impressive results.
+This test data is very promising. It is clear that our model is consistently detecting some, but not all occurrences of open circuit and short circuit defects. Lastly, looking through the confusion matrix and sample data, the model is great at detecting missing hole defects (88.8% accuracy on validation set)
+
+To conclude my analysis, I ran a script to count the % of all test set f1 scores above 50%; the result was 76%! It would be great to have more thorough data numbers here.
+
+Ultimately, it will be up to manufacturers to define what is most important to them: precision or recall; however, it's been demonstrated training and testing on Edge Impulse can quickly yield impressive results.
 
 Now, lets deploy the model for on-board testing with RZBoard V2L.
 
