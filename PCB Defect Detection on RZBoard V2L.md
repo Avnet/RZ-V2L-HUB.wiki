@@ -80,7 +80,7 @@ Before gathering data or training models, we should establish application requir
 
 1) Real time application capabilities (15+ FPS from end to end)
 2) Model capable of detecting short circuits, open circuits, and missing holes
-3) Model accuracy above 50% on the hold out set- where detecting one defect out of several is sufficient.
+3) Model accuracy above 50% on the test set
 
 Additionally, we expect our trained models to be easily exported to the edge. Thankfully, Edge Impulse provides several formats suitable for customized solutions or quick testing. Examples will be covered in the final sections of this blog.
 
@@ -190,7 +190,7 @@ The results came back for analysis. Lets start by looking at the test graph.
 
 ![fomo-test-graph](fomo_model_testing_graph.png)
 
-**80.63% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. At first sight, this number is relatively impressive, but how can this be interpreted?
+**80.63% accuracy on our test set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. At first sight, this number is relatively impressive, but how can this be interpreted?
 
 ### How good is the model, really?
 
@@ -434,7 +434,7 @@ Edge Impulse close up:
 
 ![sample-closeup](sample_prediction_closeup.png)
 
-Great, this model correctly finds all short circuits and erroneously detects a missing hole! The results & confidence scores are just as expected for this sample. Production solutions would now begin building up the application around this library.
+Great, this model correctly finds all short circuits and erroneously detects a missing hole! The results & confidence scores are just as expected for this sample. The displayed performance numbers are from one of my smaller models (before finding success with bigger models), but the values you see in logs should link against the predicted values form Edge Impulse. Production solutions would now begin building up the application around this library.
 
 However, if you want to see a solution integrated with camera backends and a webserver, check out the *Deploy as a Pre-Built Firmware* section!
 
@@ -454,9 +454,9 @@ With the RZBoard node dependencies setup, and a camera connected, run the follow
 
 `edge-impulse-linux-runner`
 
-Step through the command prompt as necessary.
+Step through the command prompt as necessary. Eventually, this command will prompt edge impulse servers to package and deploy our model to the edge for inference. Additionally, the final application will automatically look for cameras and start inferencing! Very convenient for rapid prototyping. The log output is packed with relevant information, make sure to read it.
 
-You should see a pop-up to view model output through a web browser. Visit that link in a LAN browswer to see the model running inference in real time! Here is an example of my local job and a perfectly good PCB (with bad lighting)...
+You should see a pop-up about viewing the camera feed through a web browser. Visit that link in a LAN browswer to see the model running inference in real time! Here is an example of my local job and a perfectly good PCB (with bad lighting)...
 
 ![edge-impulse-linux-runner](edge-impulse-linux-runner.gif)
 
