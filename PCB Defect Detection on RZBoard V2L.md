@@ -172,7 +172,13 @@ Wow! Surprisingly bad model performance; not much to talk about here. I tried a 
 
 ## Model Selection
 
-Of the displayed training results, its clear FOMO is performing better than its competitors. Specifically, the 290x290 RGB 60 epoch model results are great. I would love to see what sort of results can be achieved with more compute and time! 
+Of the displayed training results, its clear FOMO is performing better than its competitors. Specifically, the 290x290 RGB 60 epoch model results are great. I'm going to stick with a FOMO architecture and train one last model or two to see if I can get those confusion matrix numbers up!
+
+Because our defects are quite small portions of the image, I'm going to try bumping up the model resolution, but not quite as high as Solomon did. I kicked off a 500x500 RGB model with 50 training cycles at 0.002 learning rate, and look at the results!
+
+![best-conf-matrix](best_conf_matrix.png)
+
+Incredible- 88.1% F1 score. A far better model than anything trained so far. Model input size seems a significant factor of performance given our current compute and dataset.
 
 At this point, I knew it was time to begin model testing and deployment with the FOMO model.
 
@@ -184,19 +190,13 @@ The results came back for analysis. Lets start by looking at the test graph.
 
 ![fomo-test-graph](fomo_model_testing_graph.png)
 
-**33.36% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. At first sight, this number isn't very impressive.
+**80.63% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. At first sight, this number is relatively impressive, but how can this be interpreted?
 
 ### How good is the model, really?
 
-**WAIT!** For the use case of defect filtering or [MTBF](https://en.wikipedia.org/wiki/Mean_time_between_failures) analysis, identifying a *single* defect on a board is sufficient. This implies that our model could be performing far better than that 33% implies. If we are frequently detecting some, but not all of the defects, that's probably okay.
+**WAIT!** For the use case of defect filtering or [MTBF](https://en.wikipedia.org/wiki/Mean_time_between_failures) analysis, identifying a *single* defect on a board is sufficient. This implies that our model could be performing even better than that 80% implies. If we are frequently detecting some, but not all of the defects, that's probably okay.
 
-We should check this theory by looking at individual test samples. Here is an arbitrary screenshot of some labeled samples:
-
-![fomo-test-list](fomo_model_testing_list.png)
-
-This test data is very promising. It is clear that our model is consistently detecting some, but not all occurrences of open circuit and short circuit defects. Lastly, looking through the confusion matrix and sample data, the model is great at detecting missing hole defects (88.8% accuracy on validation set)
-
-To conclude my analysis, I ran a script to count the % of all test set f1 scores above 50%; the result was 76%! It would be great to have more thorough data numbers here.
+Looking at the training confusion matrix, and various test set samples, our model appears to have a very high precision- higher than recall. In other words, you can trust our model when it has found a defect, but some defects are not being detected. This seems to imply our 80% accuracy is even better than it looks, as long as you're okay with detecting some, but not all defects.
 
 Ultimately, it will be up to manufacturers to define what is most important to them: precision or recall; however, it's been demonstrated training and testing on Edge Impulse can quickly yield impressive results.
 
