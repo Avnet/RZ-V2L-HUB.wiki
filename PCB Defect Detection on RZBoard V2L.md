@@ -107,9 +107,15 @@ The "Create Impulse" tab is the beginnining of model training. Essentially, you 
 
 I will be varying model input with different training sessions; however, the learning and output blocks will remain constant. You shouldn't have to change those values from the cloned impulse design. The learning block will remain object detection, and the processing block will remain as 3 output features: missing hole, open circuit, and short circuit.
 
+The first model I train will be 320x320 input size; input that size and click "Save Impulse" on the left side of your screen.
+
 ### Image
 
-<!-- TODO! -->
+The Image tab is for defining your model input space and generating features. The first model I train will be RGB. Go ahead and select RGB, save parameters, and then generate features.
+
+![generate-features](generate_features.gif)
+
+Moving forward, I will be selecting different models and hyperparameters in the "Object Detection" tab.
 
 ### YOLOv5 Training
 
