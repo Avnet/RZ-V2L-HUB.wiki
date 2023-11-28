@@ -95,15 +95,17 @@ Once that job is done, you are ready to select your target device and take a loo
 
 ## Impulse Design & Iteration
 
-Knowing our requirements and having our data gathered, we are prepared to begin training! The newest problem is: what model is optimal for the RZBoard and supplied Edge Impulse resources? While there are several hints to put us on the right path, finding our model and training parameters will be an iterative process.
+Knowing our requirements and having our data gathered, we are prepared to begin training! If you're unfamiliar with Edge Impulse, this is known as [impulse design](https://docs.edgeimpulse.com/docs/edge-impulse-studio/impulse-design).
 
-Unsurprisingly, some of our hints are: (vision solution, limited resolution, limited compute on Edge Impulse)
+The newest problem is: what model is optimal for RZBoard with the available Edge Impulse compute? While there are several hints to put us on the right path, finding our model and training parameters will be an iterative process.
 
 The following sections will cover my training experiences so you can build off of them yourself!
 
 ### Create Impulse
 
-<!-- TODO! -->
+The "Create Impulse" tab is the beginnining of model training. Essentially, you start by designing a block diagram of your model: input, learning, and output blocks.
+
+I will be varying model input with different training sessions; however, the learning and output blocks will remain constant. You shouldn't have to change those values from the cloned impulse design. The learning block will remain object detection, and the processing block will remain as 3 output features: missing hole, open circuit, and short circuit.
 
 ### Image
 
@@ -174,6 +176,7 @@ The results came back for analysis. Lets start by looking at the test graph.
 **33.36% accuracy on our hold out set. What does that mean?** In this case, Edge Impulse has defined accuracy as *The percentage of all samples with precision score above 80%*, as seen from hovering over the "?" icon. At first sight, this number isn't very impressive.
 
 ### How good is the model, really?
+
 **WAIT!** For the use case of defect filtering or [MTBF](https://en.wikipedia.org/wiki/Mean_time_between_failures) analysis, identifying a *single* defect on a board is sufficient. This implies that our model could be performing far better than that 33% implies. If we are frequently detecting some, but not all of the defects, that's probably okay.
 
 We should check this theory by looking at individual test samples. Here is an arbitrary screenshot of some labeled samples:
