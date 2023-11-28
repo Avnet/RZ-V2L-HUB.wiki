@@ -1,6 +1,6 @@
-# PCB Defect Detection on RZBoard V2L
+# Real-Time PCB Defect Detection on RZBoard V2L
 
-Detecting short circuits, open circuits, and missing holes in PCB boards with Edge Impulse and RZBoard V2L
+High accuracy detection of short circuits, open circuits, and missing holes with < 6 watts.
 
 ![rzboard_v2l](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b09ad2b2-0074-4d58-830c-b674c32adbc5)
 
@@ -12,7 +12,7 @@ Difficulty: Intermediate
 
 ## Table of Contents
 
-- [PCB Defect Detection on RZBoard V2L](#pcb-defect-detection-on-rzboard-v2l)
+- [Real-Time PCB Defect Detection on RZBoard V2L](#real-time-pcb-defect-detection-on-rzboard-v2l)
   - [Tutorial Time](#tutorial-time)
   - [Table of Contents](#table-of-contents)
   - [Prerequisites](#prerequisites)
