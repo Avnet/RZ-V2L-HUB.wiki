@@ -66,8 +66,13 @@ This blog assumes the reader is running an RZBoard V2L with a BSP from VLP 3.0.2
 
 ## Introduction
 
-Growing # of devices/PCBs...
-<!-- TODO! -->
+The global PCB market is anticipated to grow aggressively, [reaching $104.8 billion by 2033](https://finance.yahoo.com/news/printed-circuit-boards-pcb-market-163000372.html?guccounter=1&guce_referrer=aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbS8&guce_referrer_sig=AQAAAHpxgEVoPGpcUO8s2Dh9a1zoTCdNrfTro1wx0j35i0-Ooitn2lEi5Z1EFjoaF231Vb2cYWmoFhUk2OYOOPlXxAB-KxywEfvtEDMYEPN3LP8c7HyiJUT6Lm5eQ4DvOjiB71whJEfUUg-rKV3vzL2gpTC6Yp-JJcqO4EM_RrC9mOa2). How will companies grow rapidly while maintaining quality standards? Automated defect detection can help scale manufacturing by detecting issues quickly and sifting products as necessary.
+
+When looking to automate defect detection, there is a massive variety of sensor and device options. It can be difficult or expensive to know if a certain sensor, device, or model will work well in production. Several prototypes may be needed before deciding upon a solution.
+
+The purpose of this blog is to extend [Solomon's blog targeted at Raspberry Pi deployement](https://www.hackster.io/sologithu/pcbs-defect-detection-with-edge-impulse-s-fomo-8d48b7) to a production capable, real-time device: [RZBoard V2L](https://www.avnet.com/wps/portal/us/products/avnet-boards/avnet-board-families/rzboard-v2l/). RZBoard can run easily run various real-time computer vision models and supports USB and MIPI camera interfaces, all in a low power device. The device can handle multiple processes concurrently, as the vision processing is offloaded into the DRP-AI engine.
+
+Even if your end goal isn't PCB defect detection, you may find this blog insightful to the capabilities of RZBoard and Edge Impulse. It's very easy to transfer learn object detection or classification models to your domain and then deploy a solution to RZBoard.
 
 ## Requirements
 
@@ -87,7 +92,7 @@ Visit this [public project link](https://studio.edgeimpulse.com/public/135820/la
 
 ![clone-project](clone_project.gif)
 
-Once that job is done, you are ready to select your target device and take a look at the provided datasets.
+Once that job is done, you are ready to select your target device and take a look at the provided datasets. Make sure to select the RZV2L with DRP-AI acceleration!
 
 ![select-device-view-data](select_device_view_data.gif)
 
