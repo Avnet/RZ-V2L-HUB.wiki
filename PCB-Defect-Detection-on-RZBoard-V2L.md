@@ -2,7 +2,7 @@
 
 High accuracy detection of short circuits, open circuits, and missing holes with < 6 watts.
 
-![cover-defect-detection](pcb_defect_detection_header.gif)
+![pcb_detection](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/09d7d495-70c3-4693-9664-f8809cd37df2)
 
 Difficulty: Intermediate
 
