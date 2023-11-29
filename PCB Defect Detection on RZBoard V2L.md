@@ -2,7 +2,7 @@
 
 High accuracy detection of short circuits, open circuits, and missing holes with < 6 watts.
 
-![rzboard_v2l](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b09ad2b2-0074-4d58-830c-b674c32adbc5)
+![cover-pcb](cover_pcb_defect_detect.png)
 
 Difficulty: Intermediate
 
@@ -456,9 +456,14 @@ With the RZBoard node dependencies setup, and a camera connected, run the follow
 
 Step through the command prompt as necessary. Eventually, this command will prompt edge impulse servers to package and deploy our model to the edge for inference. Additionally, the final application will automatically look for cameras and start inferencing! Very convenient for rapid prototyping. The log output is packed with relevant information, make sure to read it.
 
-You should see a pop-up about viewing the camera feed through a web browser. Visit that link in a LAN browswer to see the model running inference in real time! Here is an example of my local job and a perfectly good PCB (with bad lighting)...
+You should see a pop-up about viewing the camera feed through a web browser. Visit that link in a LAN browswer to see the model running inference in real time! Here is an example of my local runner and a perfectly good PCB:
 
-![edge-impulse-linux-runner](edge-impulse-linux-runner.gif)
+![edge-impulse-linux-runner](edge-impulse-linux-runner-rpi.gif)
+
+The 3D-Printed stand to emulate overhead view:
+![defect-detector](defect_detector.png)
+
+I don't expect this synthetic dataset to carry over very well to noisy, real-life data, but perhaps some [domain adaption](https://paperswithcode.com/task/domain-adaptation) could bootstrap a production solution! Or, ofcourse, just add upload your data to Edge Impulse for transfer learning.
 
 In practice, a model with higher resolution input, domain-specific data, and longer training times should yield even better results! Still, this model satisfies all of our original requirements and the model pipeline was quick to iterate upon. **What more can you ask for**!? I'm just glad I'm not spending countless hours fiddling with Nvidia Drivers :). I hope you found this blog demonstrative of RZBoard/Edge Impulse ML capabilities!
 
