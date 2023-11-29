@@ -353,9 +353,11 @@ static int get_signal_data(size_t offset, size_t length, float *out_ptr) {
 }
 ```
 
-**Notice this application expects a sample in the form of a raw data buffer to perform inference upon.** Thus, we must pick a sample with known model output results, download the raw sample data, and compare the Edge Impulse inference results with our local results to ensure the library is functioning properly. Lets do that!
+**Notice this application expects a sample in the form of a raw data buffer to perform inference upon.** Thus, we must pick a sample with known model output results, download the raw sample data, paste that into our main file, and compare the Edge Impulse inference results with our local results to ensure the library is functioning properly. Lets do that!
 
 ![get-raw-values](get_raw_values.gif)
+
+>Warning: Dont forget to paste that raw data buffer into `static float input_buf[] = {}` of the main file!
 
 Now, we just have to get our main compiled and deployed to our RZBoard!
 
