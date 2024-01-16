@@ -13,3 +13,24 @@ Make sure to read through the documentation briefly. Note the minimum system req
 In the Getting Started with Flexible Software Package document, head to the Download section. Visit Renesas' website to download e² studio 2023-X installer for Windows (Version at time of recording: X=10). You will have to log in or sign up as necessary.
 
 ![chrome_q0s4PDJOW1](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/2e75c8f5-3f9c-4faf-a599-e4f95fad6a19)
+
+Once the zip package is done downloading, extract and run the e2 Studio exe. For example, is named _setup_e2_studio_2023-10.exe_.
+
+### Configuring Renesas e2 Studio Download
+
+Your download configuration may differ from mine, please take care to read the Getting Started with Flexible Software Package document notes. 
+> [!WARNING]
+> Be sure to select your toolchain dependencies **GNU ARM Embedded 9.2.1 2019q4** , **LibGen for GNU ARM Embedded** in the _Additional Software_ tab, or there will be issues in the compile/deploy stage.
+
+![installer_fXHvBsIbI1](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/232cfe41-d1c8-41f3-a0b7-e6be94574181)
+
+#### Toolchain Setup
+You should eventually see some popups to configure your language, and toolchain. Step through the configuration applying settings as necessary. You may want to take note of the GNU ARM Embedded 9.2.1 2019q4 install location.
+
+![gcc-arm-none-eabi-10 3-2021 10-win32_flKGUN7THD](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/9f471e11-3829-44ba-bfb1-651b1c9c9933)
+
+Make sure to select _Add path to environment variable_
+
+![image](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/5535bd9e-bb01-4d1e-b66f-d622b8dfe5cf)
+
+
