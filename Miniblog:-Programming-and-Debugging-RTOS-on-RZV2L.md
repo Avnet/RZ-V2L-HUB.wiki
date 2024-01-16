@@ -37,5 +37,9 @@ Finally, setup LibGen for GNU ARM Embedded against your GNU ARM Embedded 9.2.1 2
 
 ![LibgenUpdateInstall_v1 2022 09_zHuJ4bAvQo](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b410330b-d924-418c-9cdb-2d8fb07eb2ff)
 
+#### FSP Setup
 
+Before we can get started with our project, we need to download the FSP into e2 studio. Currently, we have the toolchain dependencies, but not the board specific packages that are used to generate the HAL + RTOS/bare metal code. There should be a direct link to the FSP pack inside the _Getting Started with Flexible Software Package document_ documentation; however, you should also be able to find the FSP pack on the [Renesas RZV2L product page](https://www.renesas.com/us/en/products/microcontrollers-microprocessors/rz-mpus/rzv2l-general-purpose-microprocessor-equipped-renesas-original-ai-accelerator-drp-ai-12ghz-dual-core-arm)
+
+![chrome_5CxgU6MQje](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/e3065173-786e-43c0-837f-4fabcf7a9c82)
 
