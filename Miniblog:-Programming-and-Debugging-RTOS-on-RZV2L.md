@@ -46,3 +46,52 @@ Before we can get started with our project, we need to download the FSP into e2 
 
 ![chrome_5CxgU6MQje](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/e3065173-786e-43c0-837f-4fabcf7a9c82)
 
+Now (with e2 Studio not running) run the FSP setup executable, installing into your Renesas e2 studio file path.
+> [!NOTE]
+> e2 studio is installed to C:\Renesas\e2_studio\ by default. Having trouble finding your install location? Run e2 Studio and check the help menu. In the top of the main window **Help > About e2 studio > Installation details** (now several tabs, like _Configuration_ will have more details).
+
+![RZV_FSP_Packs_v1 1 0_(1)_HiKDNaz7qt](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/49e11c43-0929-42ff-aa5b-64752ae52e04)
+
+## Creating the Blinky Project
+
+Finally, its time to get into the IDE and develop! Launch e2 studio, and start a new c/c++ project configuring for the RZV FSP and arm toolchain. Most of these configuration options are up to you- I'll be writing a c program that uses RTOS with dynamic allocation.
+
+![e2studio_dFw4DxInRh](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b2ae8607-e12b-43e5-83b7-784846b637c0)
+
+### Configuring the Project
+
+Before compiling, we should define our secure vectors
+TODO:
+
+### Testing the Build / Toolchain
+
+Briefly, lets compile the project to see if the generated code and toolchain get along nicely.
+
+![e2studio_v59hwOeMnZ](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/7e3dcb80-6a5d-4b47-831c-fc60d0eb5e9d)
+
+Great, in the console output we can see we built our .elf in only 3 seconds!
+
+> [!NOTE]
+> If this process failed for you, you may have the wrong [toolchain setup](#Toolchain-Setup)
+
+### Reading the code
+
+Feel free to read <> more to understand how the code generation works in this project (and what modules are included for development). I'm going to give a high-level overview of the important files and what they do.
+
+blinky\rzv_gen\main.c | Initializes board / HAL, queueing blinky thread
+blinky\src\blinky_thread_entry.c | Continuously Toggles g_bsp_leds IO
+blinky\rzv\board\rzv2l_smarc\board_leds.c | Defines the array of IO we want to toggle
+
+**blinky\rzv\board\rzv2l_smarc\board_leds.c** is the only file we need to change. The generated code assumes we are using an LED peripheral module (PMOD), but RZBoard has on-board LEDs we can toggle with ease.
+
+TODO: Show code changes here
+
+### Setup the hardware
+
+TODO
+
+### Deploy the software
+
+TODO
+
+## Conclusion
