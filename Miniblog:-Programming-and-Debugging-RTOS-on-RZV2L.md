@@ -24,6 +24,9 @@ Your download configuration may differ from mine, please take care to read the G
 
 ![installer_fXHvBsIbI1](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/232cfe41-d1c8-41f3-a0b7-e6be94574181)
 
+> [!NOTE]
+> If you install your e2 studio to a non-standard location, make sure to take note of the path. You will need this later in [FSP Setup](#FSP-setup)
+
 #### Toolchain Setup
 You should eventually see some popups to configure your language, and toolchain. Step through the configuration applying settings as necessary. You may want to take note of the GNU ARM Embedded 9.2.1 2019q4 install location.
 
