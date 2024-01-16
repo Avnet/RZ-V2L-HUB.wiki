@@ -27,10 +27,10 @@ Your download configuration may differ from mine, please take care to read the G
 #### Toolchain Setup
 You should eventually see some popups to configure your language, and toolchain. Step through the configuration applying settings as necessary. You may want to take note of the GNU ARM Embedded 9.2.1 2019q4 install location.
 
-![gcc-arm-none-eabi-10 3-2021 10-win32_flKGUN7THD](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/9f471e11-3829-44ba-bfb1-651b1c9c9933)
+![gcc-arm-none-eabi-9-2019-q4-major-win32-sha2_V01YCaH1FL](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/0a2af1a2-38d0-47f0-84d8-090257f6a350)
 
 Make sure to select _Add path to environment variable_
 
-![image](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/5535bd9e-bb01-4d1e-b66f-d622b8dfe5cf)
+![image](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/d6484c47-21e4-448b-873b-a19297b38488)
 
 
