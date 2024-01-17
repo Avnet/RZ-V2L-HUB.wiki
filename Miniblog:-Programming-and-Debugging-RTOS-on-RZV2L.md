@@ -58,11 +58,6 @@ Finally, its time to get into the IDE and develop! Launch e2 studio, and start a
 
 ![e2studio_dFw4DxInRh](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b2ae8607-e12b-43e5-83b7-784846b637c0)
 
-### Configuring the Project
-
-Before compiling, we should define our secure vectors
-TODO:
-
 ### Testing the Build / Toolchain
 
 Briefly, lets compile the project to see if the generated code and toolchain get along nicely.
@@ -74,6 +69,10 @@ Great, in the console output we can see we built our .elf in only 3 seconds!
 > [!NOTE]
 > If this process failed for you, you may have the wrong [toolchain setup](#Toolchain-Setup)
 
+### Setup the hardware
+
+![e2studio_n1G12FnbC4](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/1b559563-9175-4fdc-959c-7231f2835604)
+
 ### Reading the code
 
 Feel free to read <> more to understand how the code generation works in this project (and what modules are included for development). I'm going to give a high-level overview of the important files and what they do.
@@ -84,14 +83,24 @@ blinky\rzv\board\rzv2l_smarc\board_leds.c | Defines the array of IO we want to t
 
 **blinky\rzv\board\rzv2l_smarc\board_leds.c** is the only file we need to change. The generated code assumes we are using an LED peripheral module (PMOD), but RZBoard has on-board LEDs we can toggle with ease.
 
-TODO: Show code changes here
+### Writing code and deploying
 
-### Setup the hardware
+Knowing board_leds.c contains the LED array definition, we just need to adjust the array to target our on-board GPIO.
 
-TODO
+Reviewing the [RZBoard Hardware user guide](https://www.avnet.com/wps/wcm/connect/onesite/86d72e54-3eef-4ceb-8464-de54e28dd79f/RzBoard+V2L+Hardware+User+Guide+%28v1.0%29.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE.Z18_NA5A1I41L0ICD0ABNDMDDG0000-86d72e54-3eef-4ceb-8464-de54e28dd79f-ogmeSxB), its obvious that our on-board LEDS are on three GPIO pins. Fortunately, all we need to do is reference these HAL defined pins in our `g_bsp_prv_leds` array. The program automatically accommodates for the increased array size, all we have to do is deploy 🙂.
 
-### Deploy the software
+![image](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/7ce6e469-8e65-4e00-bfb1-34de33e28be7)
 
-TODO
+Reading through HAL code (bsp_io.h), you will discover the pins mentioned above correspond to the HAL definitions below.
+
+| LED Color | HAL PIN |
+| --------- | ------- |
+| Red | BSP_IO_PORT_08_PIN_01 |
+| Green | BSP_IO_PORT_17_PIN_02 |
+| Blue | BSP_IO_PORT_19_PIN_01 |
+
+https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/4963d1ee-71e4-4c41-87c9-62800b8aec51
 
 ## Conclusion
+
+TODO!
