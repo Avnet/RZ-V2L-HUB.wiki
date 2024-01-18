@@ -1,7 +1,7 @@
 # Miniblog: Programming and Debugging RTOS on RZV2L
 
 ## Getting Started
-RZBoard offers more than arm-based Linux processing with an AI accelerator. Renesas provides a flexible software package (FSP) for RTOS or bare metal development on the on-board M33 core. **That's right- two operating systems running concurrently, sharing memory and peripherals.** Lets get started by visiting the Renesas [Renesas RZV2L product page](https://www.renesas.com/us/en/products/microcontrollers-microprocessors/rz-mpus/rzv2l-general-purpose-microprocessor-equipped-renesas-original-ai-accelerator-drp-ai-12ghz-dual-core-arm) and downloading the FSP documentation: _Getting Started with Flexible Software Package document_
+RZBoard offers more than arm-based Linux processing with an AI accelerator. Renesas provides a flexible software package (FSP) for RTOS and no-RTOS development on the on-board M33 core. **That's right- two operating systems running concurrently, sharing memory and peripherals.** Lets get started by visiting the Renesas [Renesas RZV2L product page](https://www.renesas.com/us/en/products/microcontrollers-microprocessors/rz-mpus/rzv2l-general-purpose-microprocessor-equipped-renesas-original-ai-accelerator-drp-ai-12ghz-dual-core-arm) and downloading the FSP documentation: _Getting Started with Flexible Software Package document_
 
 ![chrome_Fd3klCBttQ](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/0659cc11-2870-40b6-b26f-0241b6ed3d16)
 
@@ -10,7 +10,11 @@ Make sure to read through the documentation briefly. Note the minimum system req
 
 ### Download Renesas e2 Studio
 
-In the Getting Started with Flexible Software Package document, head to the Download section. Visit Renesas' website to download e² studio 2023-X installer for Windows (Version at time of recording: X=10). You will have to log in or sign up as necessary.
+It's time to download the e2 Studio IDE. At the time of this blog, [e² studio](https://www.renesas.com/us/en/software-tool/e-studio#overview) hosts 
+ the latest installer for windows: _e2 Studio 2023-10_. Download the latest windows installer- you will have to log in or sign up as necessary.
+
+> [!Note]
+> If you're far in the future, check out the _Getting Started with Flexible Software Package_ document, head to the Download section. Visit Renesas' website to download e² studio 2023-X installer for Windows.
 
 ![chrome_q0s4PDJOW1](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/2e75c8f5-3f9c-4faf-a599-e4f95fad6a19)
 
