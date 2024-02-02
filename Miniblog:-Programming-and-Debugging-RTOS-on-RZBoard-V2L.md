@@ -1,7 +1,7 @@
-# Miniblog: Programming and Debugging RTOS on RZV2L
+# Miniblog: Programming and Debugging RTOS on RZBoard V2L
 
 ## Getting Started
-RZBoard offers more than arm-based Linux processing with an AI accelerator. Renesas provides a flexible software package (FSP) for RTOS and no-RTOS development on the on-board M33 core. **That's right- two operating systems running concurrently, sharing memory and peripherals.** Lets get started by visiting the Renesas [Renesas RZV2L product page](https://www.renesas.com/us/en/products/microcontrollers-microprocessors/rz-mpus/rzv2l-general-purpose-microprocessor-equipped-renesas-original-ai-accelerator-drp-ai-12ghz-dual-core-arm) and downloading the FSP documentation: _Getting Started with Flexible Software Package document_
+[RZBoard V2L](https://www.avnet.com/wps/portal/us/products/avnet-boards/avnet-board-families/rzboard-v2l/) offers more than arm-based Linux processing with an AI accelerator. Renesas provides a flexible software package (FSP) for RTOS and no-RTOS development on the on-board M33 core. **That's right- two operating systems running concurrently, sharing memory and peripherals.** Lets get started by visiting the Renesas [Renesas RZV2L product page](https://www.renesas.com/us/en/products/microcontrollers-microprocessors/rz-mpus/rzv2l-general-purpose-microprocessor-equipped-renesas-original-ai-accelerator-drp-ai-12ghz-dual-core-arm) and downloading the FSP documentation: _Getting Started with Flexible Software Package document_
 
 ![chrome_Fd3klCBttQ](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/0659cc11-2870-40b6-b26f-0241b6ed3d16)
 
@@ -103,8 +103,12 @@ Reading through HAL code (bsp_io.h), you will discover the pins mentioned above 
 | Green | BSP_IO_PORT_17_PIN_02 |
 | Blue | BSP_IO_PORT_19_PIN_01 |
 
+Optionally, you may disable the blue LED on the Linux side before building & deploying your M33 code by running `echo none > /sys/class/leds/led_blue/trigger` in your Linux shell.
+
 https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/4963d1ee-71e4-4c41-87c9-62800b8aec51
 
 ## Conclusion
 
-TODO!
+There you have it! You now know how to get started with multi-OS development on RZBoard.
+
+As you can see, the Renesas e2 IDE with FSP integration automates a significant portion of the boilerplate and fiddling that you may find yourself doing in traditional embedded environments. Furthermore, RZBoard's out of box support for multi-os development means developers can get straight to developing. There is no reason you couldn't get started with concurrent Linux and RTOS development the day your RZBoard is unboxed. 
