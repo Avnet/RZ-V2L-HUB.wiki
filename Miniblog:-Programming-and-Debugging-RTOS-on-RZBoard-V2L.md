@@ -1,19 +1,28 @@
-# Miniblog: Programming and Debugging RTOS on RZBoard V2L
+# Bootstrapping RTOS Development on RZBoard V2L
 
 ## Getting Started
-[RZBoard V2L](https://www.avnet.com/wps/portal/us/products/avnet-boards/avnet-board-families/rzboard-v2l/) offers more than arm-based Linux processing with an AI accelerator. Renesas provides a flexible software package (FSP) for RTOS and no-RTOS development on the on-board M33 core. **That's right- two operating systems running concurrently, sharing memory and peripherals.** Lets get started by visiting the Renesas [Renesas RZV2L product page](https://www.renesas.com/us/en/products/microcontrollers-microprocessors/rz-mpus/rzv2l-general-purpose-microprocessor-equipped-renesas-original-ai-accelerator-drp-ai-12ghz-dual-core-arm) and downloading the FSP documentation: _Getting Started with Flexible Software Package document_
+
+Picking the right processing unit for the job is usually your operating system's responsibility. Yet, when it comes to systems like RZBoard V2L with two high powered CPU cores, an AI accelerator, and a seperate efficiency core, the developer is in control.
+
+Doing real-time computer vision on the AI accelerator + A55 cores is the obvious choice, but how can we offload work to the non-linux, efficiency core on RZBoard? This brief project will bridge that gap. Offloading processing to RZboard's M33 core is not difficult or confusing, it just requires downloading an IDE, downloading a software package, and obtaining a Segger J-Link tool. Of course, there is some minor configuration besides that, but I'll show you how to bootstrap RTOS development on RZBoard V2L.
+
+Let's start by downloading the official documentation to work alongside. To know what you're looking for, you'll need some background information.
+Renesas provides a flexible software package (FSP) that provides a foundation to development on the M33 core. This package contains abstractions like the hardware abstraction layer (HAL) to developers on RZV family devices; additionally, this package helps configure RTOS or no-RTOS projects because the M33 core does not run Linux like the A55s. **Yes, multi-os development. You'll have two operating systems running concurrently, sharing memory and peripherals.**
+
+Lets get started by visiting the Renesas [Renesas RZV2L product page](https://www.renesas.com/us/en/products/microcontrollers-microprocessors/rz-mpus/rzv2l-general-purpose-microprocessor-equipped-renesas-original-ai-accelerator-drp-ai-12ghz-dual-core-arm) and downloading the FSP documentation: _Getting Started with Flexible Software Package document_
 
 ![chrome_Fd3klCBttQ](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/0659cc11-2870-40b6-b26f-0241b6ed3d16)
 
-Make sure to read through the documentation briefly. Note the minimum system requirements.
+Make sure to read through the documentation briefly. Note the minimum system requirements:
+
 ![image](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/180365ce-5a16-4708-9c2f-0a58ad149b2d)
 
 ### Download Renesas e2 Studio
 
-It's time to download the e2 Studio IDE. At the time of this blog, [e² studio](https://www.renesas.com/us/en/software-tool/e-studio#overview) hosts 
+Second, download the e2 Studio IDE. At the time of this blog, [e² studio](https://www.renesas.com/us/en/software-tool/e-studio#overview) hosts
  the latest installer for windows: _e2 Studio 2023-10_. Download the latest windows installer- you will have to log in or sign up as necessary.
 
-> [!Note]
+> [!NOTE]
 > If you're far in the future, check out the _Getting Started with Flexible Software Package_ document, head to the Download section. Visit Renesas' website to download e² studio 2023-X installer for Windows.
 
 ![chrome_q0s4PDJOW1](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/2e75c8f5-3f9c-4faf-a599-e4f95fad6a19)
@@ -22,7 +31,8 @@ Once the zip package is done downloading, extract and run the e2 Studio exe. For
 
 ### Configuring Renesas e2 Studio Download
 
-Your download configuration may differ from mine, please take care to read the Getting Started with Flexible Software Package document notes. 
+Your download configuration may differ from mine, please take care to read the Getting Started with Flexible Software Package document notes. Here, I'll show a basic configuration.
+
 > [!WARNING]
 > Be sure to select your toolchain dependencies **GNU ARM Embedded 9.2.1 2019q4** , **LibGen for GNU ARM Embedded** in the _Additional Software_ tab, or there will be issues in the compile/deploy stage.
 
@@ -32,7 +42,8 @@ Your download configuration may differ from mine, please take care to read the G
 > If you install your e2 studio to a non-standard location, make sure to take note of the path. You will need this later in [FSP Setup](#FSP-setup)
 
 #### Toolchain Setup
-You should eventually see some popups to configure your language, and toolchain. Step through the configuration applying settings as necessary. You may want to take note of the GNU ARM Embedded 9.2.1 2019q4 install location.
+
+You should eventually see some popups to configure your language, and toolchain. Step through the configuration applying settings as necessary. You may want to take note of the GNU ARM Embedded 9.2.1 2019q4 install location for later.
 
 ![gcc-arm-none-eabi-9-2019-q4-major-win32-sha2_V01YCaH1FL](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/0a2af1a2-38d0-47f0-84d8-090257f6a350)
 
@@ -62,9 +73,13 @@ Finally, its time to get into the IDE and develop! Launch e2 studio, and start a
 
 ![e2studio_dFw4DxInRh](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/b2ae8607-e12b-43e5-83b7-784846b637c0)
 
+> [!NOTE]
+> If your project creation looks vastly different to mine (no templates or OS selection), e2 studio may be struggling to find the FSP install. I recommend
+> carefully reinstalling the FSP.
+
 ### Testing the Build / Toolchain
 
-Briefly, lets compile the project to see if the generated code and toolchain get along nicely.
+Briefly, lets compile the project to see if the generated code and toolchain get along nicely. Click the hammer icon in the top left of e2 studio.
 
 ![e2studio_v59hwOeMnZ](https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/7e3dcb80-6a5d-4b47-831c-fc60d0eb5e9d)
 
@@ -79,13 +94,15 @@ Great, in the console output we can see we built our .elf in only 3 seconds!
 
 ### Reading the code
 
-Feel free to read <> more to understand how the code generation works in this project (and what modules are included for development). I'm going to give a high-level overview of the important files and what they do.
+Feel free to read _Getting Started with Flexible Software Package_ more to understand how the code generation works in this project (and what modules are included for development). I'm going to give a high-level overview of the important files and what they do.
 
-blinky\rzv_gen\main.c | Initializes board / HAL, queueing blinky thread
-blinky\src\blinky_thread_entry.c | Continuously Toggles g_bsp_leds IO
-blinky\rzv\board\rzv2l_smarc\board_leds.c | Defines the array of IO we want to toggle
+| File | Description |
+| ---- | ----------- |
+| blinky\rzv_gen\main.c | Initializes board / HAL, queueing blinky thread |
+| blinky\src\blinky_thread_entry.c | Continuously Toggles g_bsp_leds IO |
+| blinky\rzv\board\rzv2l_smarc\board_leds.c | Defines the array of IO we want to toggle |
 
-**blinky\rzv\board\rzv2l_smarc\board_leds.c** is the only file we need to change. The generated code assumes we are using an LED peripheral module (PMOD), but RZBoard has on-board LEDs we can toggle with ease.
+**blinky\rzv\board\rzv2l_smarc\board_leds.c** is the only file we need to change. The generated code assumes we are using an LED peripheral module (PMOD), but RZBoard has on-board LEDs!
 
 ### Writing code and deploying
 
@@ -104,6 +121,8 @@ Reading through HAL code (bsp_io.h), you will discover the pins mentioned above 
 | Blue | BSP_IO_PORT_19_PIN_01 |
 
 Optionally, you may disable the blue LED on the Linux side before building & deploying your M33 code by running `echo none > /sys/class/leds/led_blue/trigger` in your Linux shell.
+
+Here is an example of the full process.
 
 https://github.com/Avnet/RZ-V2L-HUB/assets/44109284/4963d1ee-71e4-4c41-87c9-62800b8aec51
 
