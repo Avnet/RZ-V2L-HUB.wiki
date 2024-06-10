@@ -1,22 +1,22 @@
 # Smart Parking AI on RZBoard V2L ![SPARK preview](spark_iotc_hackster_improved.gif)
 
-Developing AI solutions on the edge can be challenging with all the cross-disciplinary requirements, not to mention the data acquisition process! In this blog, I'll show how I built a smart parking application with [RZBoard V2L](https://avnet.me/rzboard) by compartmentalizing the development process. This all started by seeing [Renesas smart parking solution](https://github.com/renesas-rz/rzv_ai_sdk/tree/main/Q03_smart_parking) and wanting to test it on my RZBoard. Then, I needed something better.
+Developing AI solutions on the edge can be challenging with all the cross-disciplinary requirements, not to mention the data acquisition process! In this blog, I'll show how I built a smart parking application with [RZBoard V2L](https://avnet.me/rzboard) by compartmentalizing the development process. This all started by seeing [Renesas' smart parking solution](https://github.com/renesas-rz/rzv_ai_sdk/tree/main/Q03_smart_parking). At first, I just wanted to test it on my RZBoard; soon after, I wanted to extend and improve a more custom solution.
 
-For brevity, I'll just focus on both the high level details and crux of each compartmentalized problem, breaking the engineering process into 4 parts: building the dataset, training & deploying the model, integrating AI with C++, and adding telemetry. Lastly, I'll conclude with my advice for AI developments on RZBoard V2L.
+For brevity, my writing will focus on the high level details and crux of each compartmentalized problem. I'll break the engineering process into 4 parts: building the dataset, training & deploying the model, integrating AI with C++, and adding telemetry. Lastly, I'll conclude with my advice for AI development on RZBoard V2L.
 
-If you'd like to know or see more, leave a comment! Perhaps I will provide thorough details in a separate blog if there is interest.
+If you would like to know or see more, leave a comment! If there is enough interest, I could provide more details in a follow-up blog.
 
 ## Gathering a Dataset
 
 [TLDR? Skip to Kaggle](https://www.kaggle.com/datasets/ljkeller/matchbox-car-parking-occupancy).
 
-Interested in building a smart parking application, I had two options: real-world implementation, or toy implementation. Thankfully, real-world solutions to occupancy detection is a [well-researched area](https://scholar.google.com/scholar?hl=en&as_sdt=0%2C6&q=parking+occupancy+detection&btnG=&oq=parking+occupancy) with several open source datasets (and varying licensing). Yet, I wanted a solution I could personally interact with. Additionally, I've found many occupancy detection solutions to fail to abnormal parking styles or spaces (especially on lower-power solutions).
+Interested in building a smart parking application, I had two options: real-world implementation, or toy implementation. Thankfully, real-world solutions to occupancy detection is a [well-researched area](https://scholar.google.com/scholar?hl=en&as_sdt=0%2C6&q=parking+occupancy+detection&btnG=&oq=parking+occupancy) with several open source datasets (and varying licensing). Yet, I wanted a solution I could personally interact with. 
 
 Desiring an interactive solution, I thought "What could be better than toy cars?!"
 
 Yet, now I would have to decide what a parking lot was. Was it a piece of paper?
 
-No, a matchbox parking lot is obviously a 1:64 scale EV charging parking lot (the same approximate scale as matchbox cars). Some designing and reading parking lot specs later...
+No, a matchbox parking lot is obviously a 1:64 scale EV charging parking lot (the same scale as traditional matchbox cars). Some designing and reading parking lot specs later...
 
 ![timelapse-print](spark_compound_timelapse.gif)
 
@@ -26,7 +26,7 @@ With a toy car focus, I'll prefer to train on my own dataset (experimentally, I 
 2) For each mock configuration, run a script to gather (roughly uniform) occupied and unoccupied parking data.
 3) Repeat 1), 2) until model training yields acceptable results.
 
-Anyway, I had to build a few scripts to help automate this manual process; OpenCV's `selectROIs` function is great for this. I generated hashes for filenames to prevent overlap and kept count of each class. It turned out ~2,000 images was sufficient for my model. A colleague of mine trialed a solution with a YOLO style classifier, while I stuck to a bounding box solution (so each image is a pre-cut ROI).
+Anyway, I had to build a few scripts to help automate this manual process; OpenCV's `selectROIs` function is great for this. I generated hashes for filenames to prevent overlap and kept count of each class. It turned out ~2,000 images was sufficient for my model. A colleague of mine trialed a solution with a YOLO style classifier, while I stuck to a bounding box solution (so each image is a pre-cut region of interest).
 
 ## Training & Deploying the Model
 
@@ -34,15 +34,15 @@ Anyway, I had to build a few scripts to help automate this manual process; OpenC
 
 ![kaggle_train_timelapse](train_kaggle_spark.gif)
 
-Needing my model in PyTorch or ONNX format for final model deployment, I trained with PyTorch. This process was pretty standard. The requirements were essentially: be real time and be >90% accurate. I took a look at various Renesas models to get a feeling for performance expectations & sizing. The first thing I did was train a model with similar dimensions to their smart parking solution.
+Needing my model in PyTorch or ONNX format for final model deployment, I trained with PyTorch. This process was pretty standard. The requirements were essentially: be real time and be >90% accurate. I took a look at various Renesas models to get a feeling for performance expectations and sizing. The first thing I did was train a model with similar dimensions to their smart parking solution.
 
-I trained a significant amount of models, even some models that were 99%+ accurate on my hold out set, but I decided to opt into a small custom CNN. I arrived here after building out a small prototype application for testing performance on my desktop cpu and gpu; the small CNN was just so conveniently fast and accurate. I knew I could easily support real-time processing with 90%+ accuracy and still have room for other application logic.
+I trained a significant amount of models, even some models that were 99%+ accurate on my hold out set, but I decided to continue with a small, custom CNN. I arrived here after building out a small prototype application for testing performance on my desktop cpu and gpu; the small CNN was just so conveniently fast and accurate. I knew I could easily support real-time processing with 90%+ accuracy and still have room for other application logic.
 
-Now was also a good time to check model performance with various cameras & lighting conditions. Once I was satisfied, I continued.
+Now was also a good time to check model performance with various cameras and lighting conditions. Once I was satisfied, I continued.
 
 Normally, I'd try finetuning a more foundational model like a Resnet or similar in this stage, but I found it unnecessary.
 
-With the model exported into ONNX format, I used [DRP-AI TVM's ONNX compile script](https://github.com/renesas-rz/rzv_drp-ai_tvm/blob/main/tutorials/compile_onnx_model.py). This script converts an ONNX format model into an [Apache TVM](https://github.com/apache/tvm/) based format compatible with the [DRP-AI](https://www.renesas.com/us/en/software-tool/ai-accelerator-drp-ai) accelerator.
+With the model exported into ONNX format, I used [DRP-AI TVM's ONNX compile script](https://github.com/renesas-rz/rzv_drp-ai_tvm/blob/main/tutorials/compile_onnx_model.py). This script converts an ONNX format model into an [Apache TVM](https://github.com/apache/tvm/) based format compatible with the [DRP-AI](https://www.renesas.com/us/en/software-tool/ai-accelerator-drp-ai) accelerator on RZBoard V2L.
 
 A sample compile command I used is (inside of the [AI SDK docker container](https://github.com/renesas-rz/rzv_drp-ai_tvm/tree/main/setup#installing-drp-ai-tvm1-with-docker-rzv2l-rzv2m-rzv2ma):
 ```bash
@@ -53,7 +53,7 @@ python3 compile_onnx_model.py \
     -i input
 ```
 
-This command outputs useful logs about model shape, output files, memory offsets, etc... These will be necessary for later integration.
+This command outputs a directory and useful logs about model shape, output files, memory offsets, etc... Take note of the directory location and pay attention to the output, much of this will be necessary for later integration.
 
 Anyway, this is how I trained a small CNN for some very effective results!
 
@@ -61,32 +61,32 @@ Anyway, this is how I trained a small CNN for some very effective results!
 
 [View the source](https://github.com/Avnet/SPARK)
 
-I won't go too in depth for this section, as Renesas has a [great many examples of AI TVM integration](https://github.com/renesas-rz/rzv_ai_sdk)! It's in your interest to extend upon their DRP runtime wrappers & sample code to avoid starting from scratch.
+I won't go too in depth for this section, as Renesas has a [great many examples of AI TVM integration](https://github.com/renesas-rz/rzv_ai_sdk). It's in your interest to extend upon their DRP runtime wrappers & sample code to avoid starting from scratch.
 
-The core ideas are: get your region of interest (ROI) frames from OpenCV, do resizing/transformations to match your torch design, and hand off the data to the DRP runtime for inference. In my experience, the hardest part of AI integration at this stage is ensuring your model input is packed correctly and model output is unpacked correctly. Make sure to read up on your input shape sizes and output shape size/datatype! TVM related function calls are often `void *`, so care needs to be taken!
+The core ideas are: get your region of interest (ROI) frames from OpenCV, do resizing/transformations to match your torch design, and hand off the data to the DRP runtime for inference. In my experience, the hardest part of AI integration at this stage is ensuring your model input is packed correctly and model output is unpacked correctly. Make sure to read up on your input shape and pixel orientation as well as the output shape and datatype! TVM related function calls are often `void *`, so care needs to be taken!
 
-Seriously, if you deploy at this stage, and model accuracy is way down, inspect your data and model output closely! Make sure you're not accidentally truncating, packing in the wrong pixel format, or missing a transformation operation.
+Seriously, if you deploy at this stage, and model accuracy plummets, inspect your model input and output closely! Make sure you're not accidentally truncating, packing in the wrong pixel format, or missing a transformation operation.
 
-I decided to extend the sample Rensas application by changing the ROI initialization, persisting ROIs to disk, performing optimizations, adding bugfixes around memory leaks / void *, and changing input transformations. Existing applications are mostly demonstrative, focused on providing quick examples. Be ready to make changes for more production oriented solutions.
+I decided to extend the sample Renesas application by changing the ML model, ROI initialization, persisting ROIs to disk, performing optimizations, adding bugfixes around memory leaks / void *, and changing input transformations. Existing applications are mostly demonstrative, focused on providing quick examples. Be ready to make changes for more production oriented solutions.
 
 ## Adding Telemetry
 
-I wanted a real time dashboard with [IoTConnect ](https://www.avnet.com/wps/portal/us/solutions/iot/iotconnect/), but wasn't sure the easiest way to get it. IoTConnect has [many available SDKs/integrations after all](https://github.com/avnet-iotconnect). Looking at the options, the Python SDK was mature and easy to use; for me, this is where Yocto comes in. I started hacking away at integrating the [iotc-yocto-python-sdk](https://github.com/avnet-iotconnect/iotc-yocto-python-sdk) with my custom Yocto image. I'll spare the details because there is now official [Dunfell](https://github.com/avnet-iotconnect/iotc-yocto-python-sdk/tree/dunfell) and RZBoard support for this repository; adding the layer is a simple Yocto workflow.
+I wanted a real time dashboard with [IoTConnect](https://www.avnet.com/wps/portal/us/solutions/iot/iotconnect/), but I wasn't sure the easiest way to get it. IoTConnect has [many available SDKs/integrations after all](https://github.com/avnet-iotconnect). Looking at the options, the Python SDK seemed mature and easy to use; for me, this is where Yocto came in. I started hacking away at integrating the [iotc-yocto-python-sdk](https://github.com/avnet-iotconnect/iotc-yocto-python-sdk) with my custom Yocto image. I'll spare the details because there is now official [Dunfell](https://github.com/avnet-iotconnect/iotc-yocto-python-sdk/tree/dunfell) and RZBoard support for the this repository; adding the layer is a simple Yocto workflow.
 
-Building out a telemetry test didn't take long- the next real task here was to integrate my C++ application with Python. I contemplated pipe and socket solutions, but eventually I decided a DGRAM socket implementation would require minimal handshaking & error handling. I wanted the telemetry enablement to launch on boot as a service and be completely hands off.
+Building out a telemetry test didn't take long- the next real task here was to integrate my C++ application with Python. I contemplated pipe and socket solutions, but eventually I decided a DGRAM socket implementation would require minimal handshaking and error handling. After all, I wanted the telemetry enablement to launch on boot (as a service) and be completely hands off.
 
-I added C++ application logic to track parking slot ids, occupancy status, and occupancy time. I integrated the C++ and Python with very little overhead, and updated the Python application to only send data on parking occupancy changes.
+I added C++ application logic to track parking slot ids, occupancy status, and occupancy time. I setup the Python application to wait for incoming parking data, acquire it, and only forward to IoTConnect if parking occupancy changes from the last telemetry. You could do this in the c++ app, but my use of UDP and rate limiting caused me to prefer putting the logic in Python. The integration was simple and had low processing overhead.
 
-Lastly, a dashboard was built out! I rate limit to updating every 2 seconds.
+Lastly, a dashboard was built out! IoTConnect catches parking state as JSON and updates the dashboard in real time.
 
 ![iotconnet-dash](iotc_dash_spark.gif)
 
 ## Conclusion & Advice
 
-Finally, my project was built out- and it's been a success! Here are some pictures of it at Embedded World in Nürnberg and Embedded Vision Summit Santa Clara. The solution took time to develop, but compartmentalizing the core tasks and proving them along the way really brought down complexity.
+Finally, my project was built out- and it's been a success! Here are some pictures of it at Embedded World in Nürnberg and Embedded Vision Summit in Santa Clara. The solution took time to develop, but compartmentalizing the core tasks and proving them along the way really brought down complexity.
 
 ![spark-embedded-world](spark_ew.png)
-![spark-embedded-vision-summit](spark_evs.png)
+![spark-embedded-vision-summit](spark_evs_solo.png)
 
 Here, I'll leave some guidance for AI on RZBoard V2L.
 
